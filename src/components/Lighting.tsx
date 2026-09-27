@@ -65,6 +65,17 @@ export function Lighting() {
         castShadow
         shadow-mapSize-width={2048}
         shadow-mapSize-height={2048}
+        /*
+          Bias. Without it the map self-shadowed at every grazing angle: the
+          brass over the lift doors came out with a sawtooth along its top,
+          and the bay walls took hard stepped blocks of white where a texel
+          landed on the lit side of a surface that is nowhere near the sun.
+          The frustum is 160 x 120 ft over 2048 texels, so a texel is an inch
+          — normalBias is set just under that, and the constant term is small
+          enough that nothing detaches from its own shadow.
+        */
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.06}
         shadow-camera-left={-80}
         shadow-camera-right={80}
         shadow-camera-top={60}
