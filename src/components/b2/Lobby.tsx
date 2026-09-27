@@ -172,6 +172,30 @@ export function Lobby() {
         />
       ))}
 
+      {/*
+        And across the face of the shaft block, either side of the doors.
+
+        Down here the lift is not an alcove, it is a block standing in the
+        room, so the run along the south wall steps round it and the block
+        was left with no base at all — the only thing in the lobby that did
+        not meet the floor the way everything else does. Each run dies inside
+        the door post, as the one upstairs does.
+      */}
+      {(
+        [
+          [LIFT_BAY.x0, LIFT_CX - 3.5],
+          [LIFT_CX + 3.5, LIFT_BAY.x1],
+        ] as const
+      ).map(([a, b]) => (
+        <Box
+          key={a}
+          size={[b - a, WAIN, 0.2]}
+          material={wainscot}
+          position={[(a + b) / 2, WAIN / 2, LIFT_BAY.z1 - 0.5]}
+          cast={false}
+        />
+      ))}
+
       {/* fixtures across the high ceiling, two rows now the room runs deep */}
       {(
         [

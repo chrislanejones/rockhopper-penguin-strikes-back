@@ -755,6 +755,31 @@ export function LiftLobby() {
         </group>
       ))}
       {/*
+        And across the face of the shaft wall, either side of the doors.
+
+        The band used to arrive at the bay down both side walls and stop
+        there, because the lift's own piers are the elevator's geometry and
+        knew nothing about it — so the corridor had a base all the way round
+        and the thing you actually walk up to had none, which made the lift
+        read as pasted in from another building. Each run dies inside the
+        door post rather than on its face, so the corner is a joint and not
+        a seam.
+      */}
+      {(
+        [
+          [LIFT_BAY.x0, LIFT_CX - 3.5],
+          [LIFT_CX + 3.5, LIFT_BAY.x1],
+        ] as const
+      ).map(([a, b]) => (
+        <Box
+          key={a}
+          size={[b - a, WAIN, 0.2]}
+          material={wainscot}
+          position={[(a + b) / 2, WAIN / 2, LIFT_BAY.z1 - 0.5]}
+          cast={false}
+        />
+      ))}
+      {/*
         South wall of the bay: a pier either side of the lift opening, and a
         header over it. The piers run 0.02 past the bay's side walls rather
         than dying on them — flush, the outside corner of the bay flickered.
