@@ -114,3 +114,41 @@ Virginia version lives on the private `state-of-va` branch. The public repo is
   also Virginia's agency name. Left in as generic.
 - **Bob and Clapp** were reported somewhere in the scene but are not in the
   code, docs, images or either branch. Probably an old deploy; no URL yet.
+
+## Lift-bay artifacts (from the 09-27-2026 session)
+
+Chris reported six. Four were found and fixed; these are what is left, with
+what has already been ruled out so the next session does not repeat it. All of
+it was measured in a headless Chrome driving the app through the `__player` /
+`__r3f` hooks, one shot per variant — including B2, which the probe warms by
+calling `setB2('building')` and then `setFloor('b2')`.
+
+- **The brass floor indicator has a scalloped top edge** that crawls as you
+  walk. Ruled out: the sun (identical with the sun's intensity at 0, and with
+  `castShadow` off), shadow bias and map size, the door header, the jamb head,
+  all four ceiling planes, and the readout Panel (the edge is still ragged
+  with the Panel hidden). It is the brass box's own top face against whatever
+  is at y = 7.99. Dropping the box to 7.62 hides most of it but does not clear
+  it, so that change was not kept. Seen on 23 and B1; the B2 mouth now hangs
+  at 7.25 and is clear of it.
+- **Stepped blocks of light on the lift-bay piers.** Also not the sun — the
+  difference between sun-on and sun-off is 27k pixels and none of them are on
+  that pier. The point lights in the bay cast no shadow at all, so this is
+  more likely real geometry corners reading oddly under a shadowless light
+  than a renderer bug. Not yet chased.
+- **The wainscot still stops at the lift on B2's flanks.** The face of the
+  shaft block is banded now, but B2's lift is a free-standing block and its
+  two sides and back still have no base. Upstairs the bay is an alcove so
+  there are no other faces to do.
+- **No cap rail on any of the wainscot.** The knee wall on the lobby's west
+  has a laminate cap; none of the other runs do, so the band ends in a bare
+  line where brown meets white. Chris has not said whether he wants one.
+- **Sun shadow bias** is now set in `Lighting.tsx` (`-0.0004` / normalBias
+  `0.06`). It was added while chasing the above and it is a real latent fix —
+  the map had none — but it is NOT what caused any of the reported artifacts.
+  It changes about 8k pixels around the left door jamb. Drop it if unwanted.
+- **The small white dot** in three of the screenshots is the HUD crosshair
+  (`.crosshair`, a 6 px white circle in `styles.css`), not a scene object.
+- **The old hero image** `docs/img/rockhopper-penguin-strikes-back.webp` is no
+  longer referenced anywhere — the README now opens on the four-view shot of
+  the island build. Keep it or bin it.
