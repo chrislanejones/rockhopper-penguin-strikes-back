@@ -375,6 +375,20 @@ function Shaft({ floor, base, stop }: { floor: FloorId; base: number; stop: Stop
   /** These footprints exist at both bases; each level's colliders mind their own storey. */
   const gate = base > 0 ? { above: 6 } : { below: 6 }
 
+  /*
+    How high the hall lantern hangs, measured from this mouth's own floor.
+
+    7.68 everywhere but the bottom of the shaft on B2. Down there the
+    mezzanine deck crosses the bay at y 7.6 to reach the upper mouth, so it
+    passes a tenth of a foot under a lantern hung at 7.68 and buried two
+    thirds of the readout: from the lobby floor you saw the bottom slivers of
+    the glyphs and nothing else, which read as a broken sign rather than a
+    sign behind a balcony. The deck cannot stop short — it is how you walk
+    into the car on B1 — so the lantern drops under it instead, onto the face
+    of the head trim, which is where a lantern this size would go anyway.
+  */
+  const LANTERN_Y = stop === 'b2' ? 7.25 : 7.68
+
   const carMidZ = (CAR.z0 + CAR.z1) / 2
   const carD = CAR.z1 - CAR.z0
   // On B2 the shaft is a block standing proud of the south wall, so its
@@ -447,13 +461,13 @@ function Shaft({ floor, base, stop }: { floor: FloorId; base: number; stop: Stop
       <Box
         size={[2.6, 0.62, 0.26]}
         material={brass}
-        position={[EL, base + 7.68, SZ - 0.5]}
+        position={[EL, base + LANTERN_Y, SZ - 0.5]}
         cast={false}
       />
       <Panel
         size={[2.0, 0.42]}
         material={indicator}
-        position={[EL, base + 7.68, SZ - 0.64]}
+        position={[EL, base + LANTERN_Y, SZ - 0.64]}
         rotation={[0, Math.PI, 0]}
       />
 
