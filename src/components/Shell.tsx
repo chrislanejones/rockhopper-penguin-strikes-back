@@ -38,10 +38,21 @@ export function Shell() {
     [(-HALF + 10.3) / 2, 10.3 + HALF],
     [(13.7 + HALF) / 2, HALF - 13.7],
   ]
-  // Same idea for the partition, which has a wide cased opening in it.
+  /*
+    Same idea for the partition, which has a wide cased opening in it.
+
+    The south run dies 0.06 short of the wall rather than on it. Run out to
+    HALF its end cap landed on the very plane the lobby paints its side of the
+    south wall on — two coplanar quads, and the lobby got a striped band the
+    width of the partition running the full height of the wall, a foot and a
+    half left of the building plaque. Short of the plane the cap is behind the
+    wall from the lobby and facing away from the suite, so neither side sees
+    it. The wall's own collider already spans this joint.
+  */
+  const BURY = 0.06
   const partitionRuns: Array<[number, number]> = [
     [(-HALF + OP0) / 2, OP0 + HALF],
-    [(OP1 + HALF) / 2, HALF - OP1],
+    [(OP1 + HALF - BURY) / 2, HALF - BURY - OP1],
   ]
 
   return (
