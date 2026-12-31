@@ -164,12 +164,15 @@ export function registerRig(root: THREE.Object3D) {
     }
     // flat-shaded: she is a low-poly figure and the facets are the look,
     // the way the reference render has them
+    // The skinned body is smooth-shaded: its faces are fine enough that
+    // flat shading only shows the grid. The rigid suit parts keep the facets.
     const mat = o.material as THREE.MeshStandardMaterial
-    if (!mat.flatShading) {
+    if (!(o instanceof THREE.SkinnedMesh) && !mat.flatShading) {
       mat.flatShading = true
       mat.needsUpdate = true
     }
-    if (headMeshes.has(o)) {
+    // a skinned head is not under the Neck node: the bake flags it instead
+    if (headMeshes.has(o) || o.userData.head) {
       // the head's own copies: never drawn, always casting
       const m = (o.material as THREE.Material).clone()
       m.colorWrite = false

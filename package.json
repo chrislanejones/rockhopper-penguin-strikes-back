@@ -3,13 +3,14 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Suite 2300, Rockhopper Building — a walkable 23rd-floor office in React Three Fiber",
+  "description": "Suite 2300, Rockhopper Building \u2014 a walkable 23rd-floor office in React Three Fiber",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "build:avatar": "node scripts/build-avatar.mjs"
+    "build:avatar": "node scripts/build-avatar.mjs",
+    "dress:avatar": "node scripts/dress-avatar.mjs && pnpm dlx @gltf-transform/cli@4 optimize public/models/office-woman.glb public/models/office-woman.glb --compress meshopt --texture-compress false --simplify false --join false --instance false --flatten false"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
