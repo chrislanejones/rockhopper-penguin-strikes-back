@@ -18,7 +18,7 @@ import { Panel } from './props/primitives'
  * island, with Tristan's peak across the water, laid over the paper as its own plane so it keeps its full resolution and its own aspect.
  */
 export function Calendar() {
-  const photoTex = useTexture('/textures/albatross.webp')
+  const photoTex = useTexture(`${import.meta.env.BASE_URL}textures/albatross.webp`)
   photoTex.colorSpace = THREE.SRGBColorSpace
   photoTex.anisotropy = 8
   const paper = useMemo(
@@ -149,7 +149,7 @@ export function IitsBanner() {
  * Inaccessible has.
  */
 export function LoneliestHousePrint() {
-  const art = useTexture('/textures/loneliest-house.webp')
+  const art = useTexture(`${import.meta.env.BASE_URL}textures/loneliest-house.webp`)
   art.colorSpace = THREE.SRGBColorSpace
   art.anisotropy = 8
   const paper = useMemo(
@@ -213,7 +213,7 @@ export function GatekeeperPortrait({
   position: [number, number, number]
   rotation: [number, number, number]
 }) {
-  const portrait = useTexture('/textures/gatekeeper.webp')
+  const portrait = useTexture(`${import.meta.env.BASE_URL}textures/gatekeeper.webp`)
   portrait.colorSpace = THREE.SRGBColorSpace
   portrait.anisotropy = 8
   const canvasMat = useMemo(
@@ -287,7 +287,7 @@ export function OlivaWreckPhoto({
   position: [number, number, number]
   rotation?: [number, number, number]
 }) {
-  const photo = useTexture('/textures/oliva-wreck.webp')
+  const photo = useTexture(`${import.meta.env.BASE_URL}textures/oliva-wreck.webp`)
   photo.colorSpace = THREE.SRGBColorSpace
   photo.anisotropy = 8
   const photoMat = useMemo(
@@ -346,7 +346,7 @@ export function AgreementPage({
   position: [number, number, number]
   rotation?: [number, number, number]
 }) {
-  const photo = useTexture('/textures/agreement-1817.webp')
+  const photo = useTexture(`${import.meta.env.BASE_URL}textures/agreement-1817.webp`)
   photo.colorSpace = THREE.SRGBColorSpace
   photo.anisotropy = 8
   const photoMat = useMemo(

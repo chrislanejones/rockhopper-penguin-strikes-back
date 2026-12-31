@@ -77,7 +77,7 @@ function StatusLights({
  * does came down.
  */
 function James() {
-  const [hen, farm] = useTexture(['/textures/hen.webp', '/textures/farm.webp'])
+  const [hen, farm] = useTexture([`${import.meta.env.BASE_URL}textures/hen.webp`, `${import.meta.env.BASE_URL}textures/farm.webp`])
   const photo = useMemo(() => {
     hen.colorSpace = THREE.SRGBColorSpace
     hen.anisotropy = 8

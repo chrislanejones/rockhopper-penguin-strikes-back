@@ -4,7 +4,7 @@ import { useGLTF } from '@react-three/drei'
 import { registerRig, unregisterRig } from '../lib/avatar'
 import { AVATAR_LAYER } from '../scene/constants'
 
-const MODEL = '/models/office-woman.glb'
+const MODEL = `${import.meta.env.BASE_URL}models/office-woman.glb`
 
 /**
  * The player, from the neck down.

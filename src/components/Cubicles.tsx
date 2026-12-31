@@ -92,7 +92,7 @@ export function CubiclePanel({
  * oldest thing on this panel.
  */
 function FireDrill({ x, z, ry }: { x: number; z: number; ry: number }) {
-  const tex = useTexture('/textures/fire-git.webp')
+  const tex = useTexture(`${import.meta.env.BASE_URL}textures/fire-git.webp`)
   const paper = useMemo(() => {
     tex.colorSpace = THREE.SRGBColorSpace
     tex.anisotropy = 8
