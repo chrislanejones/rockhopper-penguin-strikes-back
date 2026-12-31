@@ -152,3 +152,14 @@ calling `setB2('building')` and then `setFloor('b2')`.
 - **The old hero image** `docs/img/rockhopper-penguin-strikes-back.webp` is no
   longer referenced anywhere — the README now opens on the four-view shot of
   the island build. Keep it or bin it.
+
+## Dependencies and deploy (from the 12-31-2026 GitHub Pages session)
+
+- **Major upgrades skipped.** `pnpm update` only moved packages inside their
+  ranges. Still behind: `three` / `@types/three` 0.175 → 0.188, `vite`
+  6 → 8, `@vitejs/plugin-react` 4 → 6, `typescript` 5 → 7. Each wants its own
+  session and a walk-through of the suite afterward (three changes lighting
+  and color defaults between minors).
+- **Pages workflow actions target Node 20.** GitHub now forces them onto
+  Node 24 and warns on every run. Bump `actions/*` and `pnpm/action-setup`
+  once Node 24 majors ship.
