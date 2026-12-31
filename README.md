@@ -1,6 +1,6 @@
 # Suite 2300
 
-![Four views of Suite 2300 — the lift lobby, the theatre in B2, the staff screen over London, and the cubicle corridor](docs/img/suite-2300.webp)
+![Four views of Suite 2300 — the lift lobby, the theater in B2, the staff screen over London, and the cubicle corridor](docs/img/suite-2300.webp)
 
 **[Walk it in your browser](https://chrislanejones.github.io/rockhopper-penguin-strikes-back/)**: nothing to install. It wants a keyboard and a mouse, so a laptop or desktop.
 
@@ -8,7 +8,7 @@ A walkable 23rd floor of the Rockhopper Building, 1821 Waterfall Road, London �
 
 Why London: Inaccessible Island is part of a British Overseas Territory and has no buildings on it at all, and nothing on Tristan da Cunha is taller than a house. A 23-floor office has to be somewhere else.
 
-You walk around an office. There are eight desks with other people's things on them, a break room with a staff-update deck on one TV and the weather on the other, a storage room with a skeleton in it, and a lift lobby where the button does nothing. Out the window is London from 250 feet up, with traffic on the streets below.
+You walk around an office. There are eight desks with other people's things on them, a break room with a staff-update deck on one TV and the weather on the other, a storage room with a skeleton in it, and a lift lobby. The lift goes down to B2, a theater laid for dinner, and stops at B1, the balcony over it, on the way. Out the window is London from 250 feet up, with traffic on the streets below.
 
 It started as a single 300 KB HTML file running three.js r128 from a CDN. This is that scene rebuilt as a project.
 
@@ -37,9 +37,9 @@ pnpm typecheck    # just the types
 | `Shift` + click | Throw whatever is in your hands |
 | Click | Press a button: the lift, the soda machine. Fire the foam blaster |
 | `Shift` + click | With the blaster: put it down |
-| `Space` | Open what you are looking at: the storage door, the fridge, the safe |
-| `T` | Her wrist comes up and the watch fills the screen. `T` again puts it down |
-| `←` `→` | With the watch up: turn its pages |
+| `Space` | Open what you are looking at: the storage door, the fridge, the safe. With nothing to open, jump |
+| `T` | Her wrist comes up and the watch fills the screen. `T`, `Backspace` or `Esc` puts it down |
+| `←` `→` or `↑` `↓` | With the watch up: turn its pages |
 | `Esc` | Release the mouse |
 
 You aim with the crosshair, not the cursor. Whatever you are carrying is listed
@@ -55,7 +55,7 @@ sides, out of frame, and all you see of her is her shadow.
 
 `T` is the GoldenEye watch. Her left wrist comes up — the same pose the arm IK
 has always had for it — the lens closes from 70 degrees to 34, and the dial
-fills the screen: black case, a ring of coloured segments, a green LCD behind
+fills the screen: black case, a ring of colored segments, a green LCD behind
 scanlines. Four pages, left and right through them, `T` or the EXIT button to
 put it down. The case is 007's. What is on the glass is closer to what is on
 your own wrist: round on every page, a face first that takes all of it, then
@@ -86,7 +86,7 @@ Units are feet, everywhere. Eight-foot ceilings and a 2x4 lay-in grid stay whole
 | --- | --- |
 | Main suite | Two cubicle blocks, eight workstations, kanban board, printer, a floor fan in every corner |
 | Break room | 19 x 36 on vinyl: counter, two TVs, ping-pong, soda machine, dartboard |
-| West wall | Two coffee machines, a kettle, two Rockhopper biscuit tins, a bottom-freezer fridge, wall calendar, labour law board |
+| West wall | Two coffee machines, a kettle, two Rockhopper biscuit tins, a bottom-freezer fridge, wall calendar, labor law board |
 | Wing | Reference bookcases, records overflow, on-call board, the island's flag |
 | Storage 2301 | A 13 x 36 strip down the east side: racks, paper, e-waste, eleven dead laptops, a teaching skeleton in a paper crown, and a safe |
 | Lift lobby | A 64 ft corridor along the south side: a window at one end, the lift in a bay, two badge doors, a British food cart parked by the glass |
@@ -109,14 +109,14 @@ The ceiling is a real grid: 19 columns by 18 rows, every cell either blank, a li
 
 ## The avatar
 
-One model file: `public/models/office-woman.glb`, 586 KB, 113,823 triangles in
+One model file: `public/models/office-woman.glb`, 606 KB, 113,823 triangles in
 39 meshes. Her body comes from the golf game next door, which started with this
 same woman and gave her a better one: a face with real lips and smaller eyes,
 hair in strands, slimmer arms and legs. `scripts/dress-avatar.mjs` takes that
 body, takes off the golf skirt and slippers, and puts her office suit back on:
 trousers, jacket, heels, belt and badge, over a teal top. `pnpm dress:avatar`
 rebuilds her from the two files in `scripts/avatar-src/` and squeezes the
-result with meshopt, which is how 10 MB becomes 586 KB.
+result with meshopt, which is how 10 MB becomes 606 KB.
 
 The suit is still written in code, in `scripts/build-avatar.mjs`, the same way
 the rest of the office is. `pnpm build:avatar` regenerates it into
@@ -147,7 +147,7 @@ hit her: a mug put down would otherwise land on her own shoe. Hiding her is
 not done with layers, though. three's shadow pass filters objects by the
 viewing camera's layers, so anything the camera cannot see casts no shadow
 either, and a shadow with no head is worse than none. Instead her materials
-stop writing colour and depth when she has nothing to do, and the head's
+stop writing color and depth when she has nothing to do, and the head's
 materials never write at all. The shadow pass uses its own depth material and
 ignores both, so the whole of her is on the carpet whatever you can see.
 
@@ -201,6 +201,7 @@ src/
 ├── scene/
 │   ├── constants.ts        # every dimension, in feet; L() and candela()
 │   ├── city.ts             # street grid, river footprint, block snapping
+│   ├── b2.ts               # B2 and B1: hall, stage, tables, the balcony U, the boxes
 │   └── materials.ts        # the shared material palette
 ├── lib/
 │   ├── canvasTex.ts        # canvas-drawn textures
@@ -209,11 +210,16 @@ src/
 │   ├── avatar.ts           # the body: joints, IK, what each hand is doing
 │   ├── loft.ts             # a surface through a stack of cross-sections: torsos, limbs, hair
 │   └── face.ts             # the head the two men share, as a list of parts
+├── state/
+│   └── store.ts            # zustand: which floor, the lift's cycle, the watch, hints
 ├── textures/               # every canvas-drawn surface, grouped by subject
 ├── components/
 │   ├── props/              # desks, chairs, monitors, pickables
 │   ├── people/             # Head, Loft, Limb, and what the two men share below the neck
+│   ├── b2/                 # the theater: hall, stage, tables, balcony, boxes, booth, lobby
 │   └── ui/                 # start card, crosshair, the watch, error boundary
+├── studio/
+│   └── main.tsx            # /studio.html, dev only: the three people in a row
 ├── Suite.tsx               # the floor, assembled in build order
 └── App.tsx                 # Canvas, player, avatar, interaction
 scripts/
@@ -223,6 +229,6 @@ scripts/
 
 ## Notes
 
-Geometry and hierarchy are JSX. `useMemo` only holds what has to stay stable across renders — procedural data, textures, materials — because a randomised texture rebuilt on a re-render both costs frames and visibly reshuffles the scene.
+Geometry and hierarchy are JSX. `useMemo` only holds what has to stay stable across renders — procedural data, textures, materials — because a randomized texture rebuilt on a re-render both costs frames and visibly reshuffles the scene.
 
 The building, the Parliament, the symposium and everyone in it are made up. London is London. Inaccessible Island is real: the uninhabited one in the Tristan da Cunha group, cliffs all round and one waterfall down the north face. So are its two birds, the wreck of the MS Oliva in 2011, and the 1817 agreement.

@@ -1,7 +1,7 @@
 import { canvasTex, lazy } from '../lib/canvasTex'
 
 /**
- * What the theatre screen shows: the event, and nothing else.
+ * What the theater screen shows: the event, and nothing else.
  *
  * Deep blue field, the word as large as the screen allows, the long name
  * under it for anyone who has not been told what IITS stands for.

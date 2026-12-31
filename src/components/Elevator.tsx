@@ -62,7 +62,7 @@ interface CarFloor extends LiftPlate {
  * The car panel, bottom row first.
  *
  * The Rockhopper Building claims twenty-nine stops. Three of them go
- * anywhere: 23, and the two levels of the theatre. The rest light and sit
+ * anywhere: 23, and the two levels of the theater. The rest light and sit
  * there, which is the honest state of a building at nine on a Wednesday.
  *
  * Odd floors run down the left column, even down the right, with the
@@ -126,6 +126,10 @@ const PLATE_W = 1.15
 const COL = { oddBtn: -1.38, oddPlate: -0.605, evenBtn: 0.2, evenPlate: 0.975 }
 /** The face of the 14 button — even column, row eight — where the other passenger's finger is. 14 goes nowhere. */
 const PRESS: [number, number, number] = [EL + 3.27, ROW0 + 8 * ROW, PANEL_Z + COL.evenBtn]
+/** The label of that button, which stays lit for him. */
+const HELD = '14'
+/** A pressed puck's glow. */
+const LIT = 0xffa040
 
 /** One call button. Lights on press, gives up after a couple of seconds. */
 function CallButton({ y, onPress }: { y: number; onPress: () => string }) {
@@ -188,15 +192,21 @@ function CarButton({
   z: number
 }) {
   const ref = useRef<THREE.Mesh>(null)
+  // The other passenger's finger is on 14 (`PRESS`), so 14 is lit from the
+  // start and stays lit: he pressed it, the car ignored him, and he is still
+  // waiting. Her own press on it lights it the same and, unlike the others,
+  // it does not go out afterward — it was never hers to go out.
+  const held = plate.label === HELD
   const material = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
         color: 0xdcdcdc,
-        emissive: 0x000000,
+        emissive: held ? LIT : 0x000000,
+        emissiveIntensity: held ? 1.4 : 1,
         roughness: 0.3,
         metalness: 0.4,
       }),
-    [],
+    [held],
   )
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const showHint = useOffice((s) => s.showHint)
@@ -204,10 +214,10 @@ function CarButton({
   useClickable(ref, () => {
     const s = office()
     if (s.floor !== floor) return
-    material.emissive.setHex(0xffa040)
+    material.emissive.setHex(LIT)
     material.emissiveIntensity = 1.4
     clearTimeout(timer.current)
-    timer.current = setTimeout(() => material.emissive.setHex(0), 2600)
+    if (!held) timer.current = setTimeout(() => material.emissive.setHex(0), 2600)
     if (!plate.stop) return showHint(DEAD[dead.at++ % DEAD.length], 2600)
     const at: Stop = s.floor === '23' ? '23' : player.y > 4 ? 'b1' : 'b2'
     if (plate.stop === at) return showHint('This is where you are.', 2400)

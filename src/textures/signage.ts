@@ -683,7 +683,7 @@ export const sodaFrontTex = lazy(() =>
     g.fillRect(20, 366, w - 40, 34)
     g.fillStyle = '#7f93ad'
     g.font = '11px sans-serif'
-    g.fillText('OUT OF ORDER SINCE MARCH — DEPT. OF GENERAL SERVICES', w / 2, 387)
+    g.fillText('OUT OF ORDER SINCE MARCH — FACILITIES, FLOOR 13', w / 2, 387)
   }),
 )
 

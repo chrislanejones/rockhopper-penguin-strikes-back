@@ -8,7 +8,7 @@ import {
   candela,
 } from '../scene/constants'
 import {
-  secureSignTex, terrazzoTex, wagonCanvasTex, wagonPlateTex, wayfindingTex,
+  cartMenuTex, cartSignTex, secureSignTex, terrazzoTex, wagonPlateTex, wayfindingTex,
 } from '../textures/lobby'
 import { Box, Collider, Panel } from './props/primitives'
 import { Elevator } from './Elevator'
@@ -319,202 +319,204 @@ function EndWindow() {
 /**
  * The British food cart, parked against the window at the end of the hall.
  *
- * A full Conestoga — twelve feet of box, iron-tyred wheels taller than the
- * knee wall, and a canvas bonnet on six bows. The plate says fish and chips
- * since 1938, and it has stood there long enough that nobody in the building
- * has thought to ask how it got up twenty-three floors, or onto an island
- * with no roads.
+ * A fish-and-chip cart of the old street kind: a painted kiosk on two big
+ * spoked wheels, racing green with cream panels and gold lining, a serving
+ * hatch down the side that faces the hall with the fryer behind it, a striped
+ * awning over the hatch, a curved roof with the fryer's flue through it, and
+ * push handles at the front resting on a pair of legs. The plate says fish
+ * and chips since 1938, and it has stood there long enough that nobody in the
+ * building has thought to ask how it got up twenty-three floors, or onto an
+ * island with no roads.
+ *
+ * It used to be a Conestoga wagon, left over from when this was a Virginia
+ * office. Same spot, same plate.
  */
 function BritishFoodCart({ x, z, ry }: { x: number; z: number; ry: number }) {
-  const boxWood = useMemo(() => M(0x7c5a34, { roughness: 0.85 }), [])
-  const trimWood = useMemo(() => M(0x5d4225, { roughness: 0.85 }), [])
-  const spokeWood = useMemo(() => M(0xc0a274, { roughness: 0.8 }), [])
+  const green = useMemo(() => M(0x1f4d3a, { roughness: 0.45 }), [])
+  const cream = useMemo(() => M(0xe8dfc6, { roughness: 0.55 }), [])
+  const red = useMemo(() => M(0xb3261e, { roughness: 0.7 }), [])
+  const gold = useMemo(() => M(0xc9a646, { roughness: 0.35, metalness: 0.7 }), [])
+  const dark = useMemo(() => M(0x1b1d1f, { roughness: 0.9 }), [])
+  const wood = useMemo(() => M(0x5d4225, { roughness: 0.8 }), [])
   const iron = useMemo(() => M(0x33363b, { roughness: 0.55, metalness: 0.45 }), [])
-  const canvasMat = useMemo(
-    () =>
-      new THREE.MeshStandardMaterial({
-        map: wagonCanvasTex(),
-        roughness: 0.95,
-        side: THREE.DoubleSide,
-      }),
-    [],
-  )
-  const shade = useMemo(() => M(0x6f6552, { roughness: 1, side: THREE.DoubleSide }), [])
-  const cord = useMemo(() => M(0xbfae8a, { roughness: 0.9 }), [])
+  const steel = useMemo(() => M(0xb8bcc2, { roughness: 0.3, metalness: 0.8 }), [])
+  const paper = useMemo(() => M(0xf3eee0, { roughness: 0.9 }), [])
+  const sign = useMemo(() => new THREE.MeshStandardMaterial({ map: cartSignTex(), roughness: 0.5 }), [])
+  const menu = useMemo(() => new THREE.MeshStandardMaterial({ map: cartMenuTex(), roughness: 0.95 }), [])
   const plate = useMemo(
     () => new THREE.MeshStandardMaterial({ map: wagonPlateTex(), roughness: 0.4, metalness: 0.5 }),
     [],
   )
 
   /*
-    Nine feet of box on a four-and-a-half foot track, which is a small
-    Conestoga and the biggest thing that fits a twelve-foot corridor with
-    room to walk past it. It parks along the hall, not across it.
+    Six and a half feet long and three wide, on a track just wider than the
+    body. The hatch is on +X, the side that faces the hall; the handles are
+    at -Z.
   */
-  const L = 9
-  const W = 3.4
-  const BED = 2.5
-  const SIDE = 1.2
-  const RW_ = 1.9
-  const FW = 1.35
-  const BOWS = 6
-  const HOOP = W / 2 + 0.15
-  const TRACK = W + 1.1
+  const L = 6.5
+  const W = 3.0
+  /** where the body sits on its chassis, and where the counter is */
+  const SILL = 1.3
+  const COUNTER = 3.5
+  const EAVE = 5.6
+  const R = 1.35
+  const AXLE_Z = 0.9
+  const TRACK = W + 0.5
+  /** Where the plate's stand goes: where it stood beside the wagon. */
+  const STAND = 5.35
 
-  /**
-   * One wheel: felloe, hub and twelve spokes.
-   *
-   * Built lying in its own XY plane — where a torus already lies and where a
-   * spoke rotated about Z stays in the rim — then stood up on the axle by the
-   * group. Spinning the finished wheel about Z instead left the rim upright
-   * and fanned the spokes out flat, like a star on the floor.
-   */
-  const Wheel = ({ r, wx, wz }: { r: number; wx: number; wz: number }) => (
-    <group position={[wx, r, wz]} rotation={[0, Math.PI / 2, 0]}>
+  const Wheel = ({ wx }: { wx: number }) => (
+    <group position={[wx, R, AXLE_Z]} rotation={[0, Math.PI / 2, 0]}>
       <mesh material={iron}>
-        <torusGeometry args={[r, 0.075, 8, 26]} />
+        <torusGeometry args={[R, 0.06, 8, 28]} />
       </mesh>
-      <mesh material={trimWood}>
-        <torusGeometry args={[r - 0.12, 0.085, 8, 26]} />
+      <mesh material={red}>
+        <torusGeometry args={[R - 0.1, 0.07, 8, 28]} />
       </mesh>
-      <mesh rotation={[Math.PI / 2, 0, 0]} material={trimWood}>
-        <cylinderGeometry args={[0.19, 0.19, 0.42, 12]} />
+      <mesh rotation={[Math.PI / 2, 0, 0]} material={gold}>
+        <cylinderGeometry args={[0.16, 0.16, 0.36, 12]} />
       </mesh>
-      {Array.from({ length: 12 }, (_, i) => (
-        <mesh key={i} rotation={[0, 0, (i * Math.PI) / 6]} material={spokeWood}>
-          <boxGeometry args={[0.075, (r - 0.16) * 2, 0.13]} />
+      {Array.from({ length: 14 }, (_, i) => (
+        <mesh key={i} rotation={[0, 0, (i * Math.PI) / 7]} material={red}>
+          <boxGeometry args={[0.06, (R - 0.12) * 2, 0.09]} />
         </mesh>
       ))}
     </group>
   )
 
+  /** Stripes on the awning: red and cream, eight of them, with a scalloped edge. */
+  const STRIPES = 8
+
   return (
     <>
       <group position={[x, 0, z]} rotation={[0, ry, 0]}>
-        {/* the box: floor, two sides raked out, and the end gates */}
-        <Box size={[W, 0.16, L]} material={boxWood} position={[0, BED, 0]} />
+        {/* chassis and the lower body, cream panels set in green with gold lining */}
+        <Box size={[W + 0.1, 0.18, L + 0.1]} material={iron} position={[0, SILL - 0.09, 0]} />
+        <Box size={[W, COUNTER - SILL, L]} material={green} position={[0, (SILL + COUNTER) / 2, 0]} />
         {[-1, 1].map((sx) => (
-          <group key={sx} position={[(sx * W) / 2, BED + SIDE / 2, 0]} rotation={[0, 0, sx * -0.13]}>
-            <Box size={[0.16, SIDE, L]} material={boxWood} position={[0, 0, 0]} />
-            <Box size={[0.2, 0.16, L]} material={trimWood} position={[0, SIDE / 2, 0]} cast={false} />
-            <Box size={[0.2, 0.14, L]} material={trimWood} position={[0, -SIDE / 4, 0]} cast={false} />
+          <group key={sx}>
+            {[-1.6, 0, 1.6].map((pz) => (
+              <group key={pz} position={[sx * (W / 2 + 0.01), (SILL + COUNTER) / 2, pz]} rotation={[0, sx * Math.PI / 2, 0]}>
+                <Panel size={[1.35, 1.6]} material={gold} position={[0, 0, 0]} />
+                <Panel size={[1.25, 1.5]} material={cream} position={[0, 0, 0.005]} />
+              </group>
+            ))}
           </group>
         ))}
+        {/* the counter, out over the hatch side, and the shelf under the hatch */}
+        <Box size={[W + 0.9, 0.12, L - 0.6]} material={wood} position={[0.45, COUNTER + 0.06, 0]} />
+        <Box size={[0.05, 0.08, L - 0.6]} material={gold} position={[W / 2 + 0.9, COUNTER + 0.06, 0]} cast={false} />
+
+        {/* the upper body: back wall, two ends, corner posts, and the hatch open to the hall */}
+        <Box size={[0.12, EAVE - COUNTER, L]} material={green} position={[-W / 2 + 0.06, (COUNTER + EAVE) / 2, 0]} />
         {[-1, 1].map((sz) => (
-          <Box
-            key={sz}
-            size={[W - 0.1, SIDE, 0.16]}
-            material={boxWood}
-            position={[0, BED + SIDE / 2, (sz * L) / 2]}
-          />
+          <Box key={sz} size={[W, EAVE - COUNTER, 0.12]} material={green} position={[0, (COUNTER + EAVE) / 2, sz * (L / 2 - 0.06)]} />
         ))}
-        {/* iron strapping down the sides */}
+        {[-1, 1].map((sz) => (
+          <Box key={sz} size={[0.16, EAVE - COUNTER, 0.16]} material={cream} position={[W / 2 - 0.08, (COUNTER + EAVE) / 2, sz * (L / 2 - 0.08)]} />
+        ))}
+        {/* inside: a dark back, the fryer with two baskets hung up, the paper and the condiments */}
+        <Panel size={[L - 0.3, EAVE - COUNTER - 0.2]} material={dark} position={[-W / 2 + 0.13, (COUNTER + EAVE) / 2, 0]} rotation={[0, Math.PI / 2, 0]} />
+        <Box size={[1.4, 0.7, 2.4]} material={steel} position={[-0.6, COUNTER + 0.47, -0.9]} />
+        <Box size={[1.2, 0.04, 2.2]} material={dark} position={[-0.6, COUNTER + 0.83, -0.9]} cast={false} />
+        {[-1.5, -0.3].map((bz) => (
+          <group key={bz} position={[-0.6, COUNTER + 1.25, bz]}>
+            <Box size={[0.5, 0.3, 0.7]} material={steel} position={[0, 0, 0]} />
+            <Box size={[0.06, 0.06, 0.6]} material={dark} position={[0.3, 0.15, 0]} cast={false} />
+          </group>
+        ))}
         {Array.from({ length: 5 }, (_, i) => (
-          <Box
-            key={i}
-            size={[W + 0.3, 0.09, 0.09]}
-            material={iron}
-            position={[0, BED + 0.35, -L / 2 + 1.1 + i * 1.7]}
-            cast={false}
-          />
-        ))}
-
-        {/*
-          The bonnet.
-
-          Skin over the bows, the bows showing through it as ribs, and each end
-          closed by a half-disc gathered onto a drawstring — which is what a
-          bonnet is. The first pass left the half cylinder open at both ends
-          and capped it with hemispheres, so from the end it read as a sail.
-        */}
-        <mesh
-          position={[0, BED + SIDE - 0.1, 0]}
-          rotation={[Math.PI / 2, 0, 0]}
-          material={canvasMat}
-        >
-          <cylinderGeometry args={[HOOP, HOOP, L - 0.5, 26, 1, true, 0, Math.PI]} />
-        </mesh>
-        {Array.from({ length: BOWS }, (_, i) => {
-          const bz = -L / 2 + 0.5 + (i * (L - 1.0)) / (BOWS - 1)
-          return (
-            <mesh
-              key={i}
-              position={[0, BED + SIDE - 0.1, bz]}
-              rotation={[Math.PI / 2, 0, 0]}
-              material={canvasMat}
-            >
-              <torusGeometry args={[HOOP + 0.02, 0.05, 6, 24, Math.PI]} />
-            </mesh>
-          )
-        })}
-        {[-1, 1].map((sz) => (
-          <group key={sz} position={[0, BED + SIDE - 0.1, (sz * (L - 0.5)) / 2]}>
-            {/* the end panel, then the mouth it is drawn in to */}
-            <mesh rotation={[0, sz < 0 ? Math.PI : 0, 0]} material={canvasMat}>
-              <circleGeometry args={[HOOP, 26, 0, Math.PI]} />
-            </mesh>
-            <mesh position={[0, 0.42, sz * 0.02]} material={shade}>
-              <circleGeometry args={[0.42, 18]} />
-            </mesh>
-            <mesh position={[0, 0.42, sz * 0.03]} rotation={[0, 0, 0]} material={cord}>
-              <torusGeometry args={[0.44, 0.035, 6, 20]} />
-            </mesh>
-            {/* the gathers, radiating off the drawstring */}
-            {Array.from({ length: 9 }, (_, i) => {
-              const a = Math.PI * (0.06 + (i / 8) * 0.88)
-              return (
-                <mesh
-                  key={i}
-                  position={[Math.cos(a) * 0.9, 0.42 + Math.sin(a) * 0.9, sz * 0.015]}
-                  rotation={[0, 0, a - Math.PI / 2]}
-                  material={shade}
-                >
-                  <boxGeometry args={[0.04, 0.95, 0.01]} />
-                </mesh>
-              )
-            })}
-          </group>
-        ))}
-
-        {/* running gear: axles, four wheels, and the tongue on the floor */}
-        {(
-          [
-            [RW_, (L - 3.0) / 2],
-            [FW, -(L - 3.0) / 2],
-          ] as const
-        ).map(([r, az]) => (
-          <group key={az}>
-            <mesh position={[0, r, az]} rotation={[0, 0, Math.PI / 2]} material={iron}>
-              <cylinderGeometry args={[0.12, 0.12, TRACK, 10]} />
-            </mesh>
-            <Wheel r={r} wx={-TRACK / 2} wz={az} />
-            <Wheel r={r} wx={TRACK / 2} wz={az} />
-          </group>
-        ))}
-        {/*
-          The tongue is unhitched and laid along the side, which is how a
-          parked wagon sits and the only way this one fits a twelve foot
-          corridor: hitched, it needed another five feet in front of it.
-        */}
-        <group position={[TRACK / 2 + 0.55, 0, 0.4]} rotation={[0, 0.05, 0.06]}>
-          <mesh position={[0, 0.18, 0]} material={trimWood}>
-            <boxGeometry args={[0.2, 0.2, 5.0]} />
+          <mesh key={i} position={[0.6, COUNTER + 0.2 + i * 0.03, 1.4]} rotation={[0, i * 0.4, 0]} material={paper}>
+            <boxGeometry args={[0.7, 0.02, 0.9]} />
           </mesh>
-          <Box
-            size={[2.6, 0.14, 0.14]}
-            material={trimWood}
-            position={[0, 0.18, -2.4]}
-            cast={false}
-          />
+        ))}
+        <mesh position={[1.1, COUNTER + 0.28, 0.4]} material={dark}>
+          <cylinderGeometry args={[0.07, 0.08, 0.44, 10]} />
+        </mesh>
+        <mesh position={[1.1, COUNTER + 0.18, 0.7]} material={steel}>
+          <cylinderGeometry args={[0.06, 0.06, 0.24, 10]} />
+        </mesh>
+
+        {/* the header board over the hatch, and the curved roof with a gold edge */}
+        <group position={[W / 2 + 0.02, EAVE - 0.4, 0]} rotation={[0, Math.PI / 2, 0]}>
+          <Panel size={[L - 0.4, 0.68]} material={sign} position={[0, 0, 0]} />
         </group>
+        <Box size={[W + 0.5, 0.12, L + 0.5]} material={cream} position={[0, EAVE + 0.06, 0]} />
+        <mesh position={[0, EAVE + 0.12, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1, 1, 0.32]} material={green}>
+          <cylinderGeometry args={[(W + 0.5) / 2, (W + 0.5) / 2, L + 0.5, 28, 1, false, -Math.PI / 2, Math.PI]} />
+        </mesh>
+        <Box size={[W + 0.56, 0.06, 0.06]} material={gold} position={[0, EAVE + 0.1, L / 2 + 0.26]} cast={false} />
+        <Box size={[W + 0.56, 0.06, 0.06]} material={gold} position={[0, EAVE + 0.1, -L / 2 - 0.26]} cast={false} />
+        {/* the flue from the fryer, up through the roof, with its cap */}
+        <mesh position={[-0.6, EAVE + 1.0, -0.9]} material={iron}>
+          <cylinderGeometry args={[0.13, 0.13, 1.8, 12]} />
+        </mesh>
+        <mesh position={[-0.6, EAVE + 1.98, -0.9]} material={iron}>
+          <coneGeometry args={[0.3, 0.22, 12]} />
+        </mesh>
+
+        {/* the awning over the hatch: tilted down toward the hall */}
+        <group position={[W / 2 + 0.05, EAVE - 0.85, 0]} rotation={[0, 0, -0.42]}>
+          {Array.from({ length: STRIPES }, (_, i) => {
+            const w = (L - 0.2) / STRIPES
+            return (
+              <Box
+                key={i}
+                size={[1.3, 0.03, w]}
+                material={i % 2 ? cream : red}
+                position={[0.65, 0, -(L - 0.2) / 2 + w * (i + 0.5)]}
+                cast={false}
+              />
+            )
+          })}
+          {Array.from({ length: STRIPES * 2 }, (_, i) => {
+            const w = (L - 0.2) / (STRIPES * 2)
+            return (
+              <mesh
+                key={i}
+                position={[1.3, -0.1, -(L - 0.2) / 2 + w * (i + 0.5)]}
+                rotation={[0, Math.PI / 2, 0]}
+                material={Math.floor(i / 2) % 2 ? cream : red}
+              >
+                <circleGeometry args={[w / 2, 10, Math.PI, Math.PI]} />
+              </mesh>
+            )
+          })}
+        </group>
+
+        {/* the menu, chalked on a board hung on the end by the handles */}
+        <group position={[0, COUNTER + 0.9, -L / 2 - 0.07]} rotation={[0, Math.PI, 0]}>
+          <Panel size={[1.25, 1.65]} material={wood} position={[0, 0, 0]} />
+          <Panel size={[1.1, 1.5]} material={menu} position={[0, 0, 0.01]} />
+        </group>
+
+        {/* running gear: the axle, two wheels, the handles and the legs they rest on */}
+        <mesh position={[0, R, AXLE_Z]} rotation={[0, 0, Math.PI / 2]} material={iron}>
+          <cylinderGeometry args={[0.09, 0.09, TRACK + 0.3, 10]} />
+        </mesh>
+        <Wheel wx={-TRACK / 2 - 0.1} />
+        <Wheel wx={TRACK / 2 + 0.1} />
+        {[-1, 1].map((sx) => (
+          <group key={sx}>
+            <mesh position={[sx * (W / 2 - 0.3), SILL - 0.1, -L / 2 - 0.8]} rotation={[Math.PI / 2, 0, 0]} material={wood}>
+              <cylinderGeometry args={[0.06, 0.06, 1.8, 8]} />
+            </mesh>
+            <mesh position={[sx * (W / 2 - 0.3), SILL - 0.1, -L / 2 - 1.75]} rotation={[0, 0, Math.PI / 2]} material={wood}>
+              <cylinderGeometry args={[0.08, 0.08, 0.3, 8]} />
+            </mesh>
+            <mesh position={[sx * (W / 2 - 0.3), (SILL - 0.1) / 2, -L / 2 + 0.3]} material={iron}>
+              <cylinderGeometry args={[0.05, 0.05, SILL - 0.1, 8]} />
+            </mesh>
+          </group>
+        ))}
       </group>
 
       {/*
-        The plate, on a stand in front of the wagon rather than on the wall
-        behind it — where it was, the wagon was standing in front of its own
+        The plate, on a stand in front of the cart rather than on the wall
+        behind it — where it was, the old wagon stood in front of its own
         label and you walked past both without reading either.
       */}
-      <group position={[x + TRACK / 2 + 3.1, 0, z - 0.4]} rotation={[0, Math.PI / 2, 0]}>
+      <group position={[x + STAND, 0, z - 0.4]} rotation={[0, Math.PI / 2, 0]}>
         {[-0.62, 0.62].map((ox) => (
           <mesh key={ox} position={[ox, 1.35, 0]} material={iron}>
             <cylinderGeometry args={[0.05, 0.06, 2.7, 10]} />
@@ -530,13 +532,13 @@ function BritishFoodCart({ x, z, ry }: { x: number; z: number; ry: number }) {
       </group>
       <Collider
         minX={x - TRACK / 2 - 0.4}
-        maxX={x + TRACK / 2 + 1.3}
-        minZ={z - L / 2 - 0.4}
+        maxX={x + W / 2 + 1.2}
+        minZ={z - L / 2 - 2.0}
         maxZ={z + L / 2 + 0.4}
       />
       <Collider
-        minX={x + TRACK / 2 + 2.5}
-        maxX={x + TRACK / 2 + 3.7}
+        minX={x + STAND - 0.6}
+        maxX={x + STAND + 0.6}
         minZ={z - 1.4}
         maxZ={z + 0.6}
       />

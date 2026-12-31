@@ -21,7 +21,9 @@ the two men are JSX.
    the hierarchy stays in JSX, not in a `THREE.Group` behind `<primitive>`.
 3. `scripts/build-avatar.mjs` imports `loft.ts` and `face.ts` from `src/` on
    Node's built-in type stripping, so the .glb and the JSX figures run the
-   same geometry code.
+   same geometry code. *Amended by [ADR-003](003-skinned-avatar-from-golf-body.md):
+   that script now builds only the suit source; the shipped avatar's body
+   comes from the golf repo, skinned. The two men still use this decision.*
 
 ## Consequences
 + One head and one surface tool for all three: a fix to the jaw lands on

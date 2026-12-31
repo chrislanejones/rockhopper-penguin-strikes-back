@@ -1,7 +1,7 @@
 import { CAR, HALF, LIFT_BAY, LIFT_CX, LOBBY } from './constants'
 
 /**
- * B2 — the theatre level, laid for dinner.
+ * B2 — the theater level, laid for dinner.
  *
  * Same origin and the same lift as the 23rd floor, so the car you step into
  * up there is the car you step out of down here. Out of the lift is a wide,

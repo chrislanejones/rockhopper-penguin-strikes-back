@@ -158,40 +158,63 @@ export const wagonPlateTex = lazy(() =>
   }),
 )
 
-/** Weathered cotton duck for the wagon bonnet: seams, and two centuries of it. */
-export const wagonCanvasTex = lazy(() =>
-  canvasTex(
-    256,
-    256,
-    (g, w, h) => {
-      g.fillStyle = '#e9e3d2'
-      g.fillRect(0, 0, w, h)
-      // woven tooth
-      for (let i = 0; i < 5000; i++) {
-        g.fillStyle = `rgba(150,140,116,${Math.random() * 0.13})`
-        g.fillRect(Math.random() * w, Math.random() * h, 2, 1)
-      }
-      // panel seams, which is how a bonnet is actually made
-      g.fillStyle = 'rgba(139,127,100,.5)'
-      for (let x = 42; x < w; x += 64) g.fillRect(x, 0, 2, h)
-      g.fillStyle = 'rgba(255,255,255,.45)'
-      for (let x = 42; x < w; x += 64) g.fillRect(x + 3, 0, 1, h)
-      // damp stains along the bottom
-      for (let i = 0; i < 14; i++) {
-        const cx = Math.random() * w
-        const cy = h - Math.random() * 70
-        const r = 10 + Math.random() * 26
-        const grad = g.createRadialGradient(cx, cy, 0, cx, cy, r)
-        grad.addColorStop(0, 'rgba(146,128,94,.24)')
-        grad.addColorStop(1, 'rgba(146,128,94,0)')
-        g.fillStyle = grad
-        g.beginPath()
-        g.arc(cx, cy, r, 0, 7)
-        g.fill()
-      }
-    },
-    [3, 1],
-  ),
+/** The header board along the food cart's hatch: signwriter's gold on green. */
+export const cartSignTex = lazy(() =>
+  canvasTex(640, 110, (g, w, h) => {
+    g.fillStyle = '#1f4d3a'
+    g.fillRect(0, 0, w, h)
+    g.strokeStyle = '#c9a646'
+    g.lineWidth = 4
+    g.strokeRect(10, 10, w - 20, h - 20)
+    g.lineWidth = 1.5
+    g.strokeRect(18, 18, w - 36, h - 36)
+    g.textAlign = 'center'
+    g.textBaseline = 'middle'
+    g.font = 'bold 54px Georgia, serif'
+    g.fillStyle = '#5a4718'
+    g.fillText('FISH & CHIPS', w / 2 + 2, h / 2 + 3)
+    g.fillStyle = '#e8c766'
+    g.fillText('FISH & CHIPS', w / 2, h / 2)
+  }),
+)
+
+/** The chalkboard menu on the end of the food cart. Prices have not moved since the coronation. */
+export const cartMenuTex = lazy(() =>
+  canvasTex(300, 400, (g, w, h) => {
+    g.fillStyle = '#23272a'
+    g.fillRect(0, 0, w, h)
+    // old chalk, wiped and written over
+    for (let i = 0; i < 900; i++) {
+      g.fillStyle = `rgba(230,230,225,${Math.random() * 0.05})`
+      g.fillRect(Math.random() * w, Math.random() * h, 3 + Math.random() * 8, 1)
+    }
+    g.fillStyle = '#f2efe6'
+    g.textAlign = 'center'
+    g.font = 'bold 34px "Comic Sans MS", "Chalkboard SE", cursive'
+    g.fillText('Menu', w / 2, 52)
+    g.textAlign = 'left'
+    g.font = '22px "Comic Sans MS", "Chalkboard SE", cursive'
+    const rows: [string, string][] = [
+      ['Cod & chips', '£9.50'],
+      ['Haddock & chips', '£10'],
+      ['Steak pie', '£6.80'],
+      ['Chip butty', '£4'],
+      ['Mushy peas', '£2'],
+      ['Curry sauce', '£1.50'],
+      ['Tea', '90p'],
+    ]
+    rows.forEach(([item, price], i) => {
+      const y = 104 + i * 38
+      g.fillText(item, 22, y)
+      g.textAlign = 'right'
+      g.fillText(price, w - 22, y)
+      g.textAlign = 'left'
+    })
+    g.font = 'italic 17px "Comic Sans MS", "Chalkboard SE", cursive'
+    g.fillStyle = '#e8c766'
+    g.textAlign = 'center'
+    g.fillText('Salt & vinegar on the side', w / 2, h - 24)
+  }),
 )
 
 /** Restroom floor: one-foot ceramic tiles, grey grout, a two-by-two swatch. */

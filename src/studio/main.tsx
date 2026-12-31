@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls, useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
+import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
+import { badgeTex } from '../lib/avatar'
 import { Passenger, PASSENGER_AT } from '../components/Passenger'
 import { Speaker, SPEAKER_AT } from '../components/b2/Speaker'
 import { CAR, EL, L } from '../scene/constants'
@@ -25,14 +27,27 @@ const PRESS: [number, number, number] = [EL + 3.27, 1.95 + 8 * 0.3, CAR.z0 + 3.2
 const SPACING = 3.6
 
 function Woman() {
+  // drei's useGLTF sets up the meshopt decoder itself, so the compressed
+  // model loads here the same as in the app with nothing extra
   const { scene } = useGLTF(`${import.meta.env.BASE_URL}models/office-woman.glb`)
-  // the app flat-shades her at load (lib/avatar.ts); so does this
+  // The app dresses her at load (registerRig in lib/avatar.ts); this does the
+  // two parts of that a still figure needs. The badge is painted, because
+  // the model ships a blank card and without this the studio showed one. And
+  // the rigid suit parts are flat-shaded, the skinned body not — its faces
+  // are fine enough that flat shading only shows the grid.
+  //
+  // SkeletonUtils' clone, not `scene.clone`: she is skinned now, and a plain
+  // clone leaves the copy's meshes bound to the original's bones, which are
+  // never in the scene and so never get a world matrix.
   const model = useMemo(() => {
-    const copy = scene.clone(true)
+    const copy = cloneSkinned(scene)
     copy.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return
-      const m = (o.material as THREE.MeshStandardMaterial).clone()
-      m.flatShading = true
+      const m =
+        o.name === 'Badge'
+          ? new THREE.MeshStandardMaterial({ map: badgeTex(), roughness: 0.6 })
+          : (o.material as THREE.MeshStandardMaterial).clone()
+      if (!(o instanceof THREE.SkinnedMesh)) m.flatShading = true
       o.material = m
     })
     return copy

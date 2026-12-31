@@ -96,7 +96,7 @@ export function Suite() {
 /**
  * B2 exists from the first ride down, not from boot.
  *
- * Both floors used to build at once, and the theatre was half the load bar
+ * Both floors used to build at once, and the theater was half the load bar
  * for a floor you might never visit. Now the lift asks for it when the doors
  * shut on a basement button, and it builds while the car is dark. `Built`
  * is the last thing inside the boundary, so its effect runs once the whole

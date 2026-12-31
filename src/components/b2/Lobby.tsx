@@ -36,6 +36,14 @@ const BATHS = [
 
 /** Wainscot cap height. */
 const WAIN = 2.6
+/** The outside faces of the shaft block's side walls, west and east. */
+const SHELL_OUT = [SHELL[0] - 0.3, SHELL[1] + 0.3] as const
+/**
+ * Where the wainscot down the block's sides starts and stops on z: from the
+ * front of the face run (0.6 ft in front of the doors' line) back to the
+ * front of the south wall's run.
+ */
+const SIDE_RUN = [LIFT_BAY.z1 - 0.6, B2.lobby.z1 - 0.14] as const
 
 /**
  * The B2 lift lobby.
@@ -154,12 +162,18 @@ export function Lobby() {
       {[lobby.x0 + 0.07, lobby.x1 - 0.07].map((x) => (
         <Box key={x} size={[0.14, WAIN, D]} material={wainscot} position={[x, WAIN / 2, MID_Z]} cast={false} />
       ))}
-      {/* along the south wall in runs, stopping for the bathroom doors and the bay */}
+      {/*
+        Along the south wall in runs, stopping for the bathroom doors and the
+        shaft block. The two runs either side of the block stop at its plaster
+        (SHELL_OUT), not at the bay line a tenth of a foot short of it, so the
+        side runs below have something to butt into and no slot is left in
+        the corner.
+      */}
       {(
         [
           [lobby.x0, BATHS[0].x - 2.2],
-          [BATHS[0].x + 2.2, LIFT_BAY.x0],
-          [LIFT_BAY.x1, BATHS[1].x - 2.2],
+          [BATHS[0].x + 2.2, SHELL_OUT[0]],
+          [SHELL_OUT[1], BATHS[1].x - 2.2],
           [BATHS[1].x + 2.2, lobby.x1],
         ] as const
       ).map(([a, b]) => (
@@ -179,12 +193,13 @@ export function Lobby() {
         room, so the run along the south wall steps round it and the block
         was left with no base at all — the only thing in the lobby that did
         not meet the floor the way everything else does. Each run dies inside
-        the door post, as the one upstairs does.
+        the door post, as the one upstairs does, and its outer end stops on
+        the block's side face (SHELL_OUT), where the side run takes over.
       */}
       {(
         [
-          [LIFT_BAY.x0, LIFT_CX - 3.5],
-          [LIFT_CX + 3.5, LIFT_BAY.x1],
+          [SHELL_OUT[0], LIFT_CX - 3.5],
+          [LIFT_CX + 3.5, SHELL_OUT[1]],
         ] as const
       ).map(([a, b]) => (
         <Box
@@ -192,6 +207,31 @@ export function Lobby() {
           size={[b - a, WAIN, 0.2]}
           material={wainscot}
           position={[(a + b) / 2, WAIN / 2, LIFT_BAY.z1 - 0.5]}
+          cast={false}
+        />
+      ))}
+      {/*
+        And down both sides of the block, back to the south wall.
+
+        The block stands out of the south wall seven feet, so its flanks are
+        as much wall as anything else in the room and were the last bare
+        plaster meeting the floor. Each side run is the same 0.2 ft band as
+        the face, standing that far proud of the side wall's plaster, and it
+        wraps the front corner: it starts at the face band's front plane, so
+        the face run butts into its side rather than the two overlapping and
+        flickering where they share a top and a front. At the back it stops
+        on the front of the south wall's run, which now reaches the block.
+
+        There is no back to do. The block's side walls go 0.4 ft into the
+        south wall and the plaster either side runs in under them, so from
+        the lobby the shaft has a face and two sides and nothing else.
+      */}
+      {([-1, 1] as const).map((s) => (
+        <Box
+          key={s}
+          size={[0.2, WAIN, SIDE_RUN[1] - SIDE_RUN[0]]}
+          material={wainscot}
+          position={[(s < 0 ? SHELL_OUT[0] : SHELL_OUT[1]) + s * 0.1, WAIN / 2, (SIDE_RUN[0] + SIDE_RUN[1]) / 2]}
           cast={false}
         />
       ))}

@@ -144,6 +144,30 @@ function subset(geo, keep) {
   return g
 }
 
+/*
+  Her hair hangs off her head bone, so it swings with the look pitch: look
+  down at a mirror and the back of it lifts off her jacket. From her ears
+  down, hand it over to her spine a little at a time, so the ends stay on
+  her shoulders while the crown still turns with her head.
+*/
+{
+  const hair = skinned.find((m) => m.name === 'Hair_hair')
+  const headAt = skeleton.bones.indexOf(bone('Head'))
+  const spineAt = skeleton.bones.indexOf(bone('Spine'))
+  const ears = new THREE.Vector3().setFromMatrixPosition(bone('Head').matrixWorld).y - 0.15
+  const p = hair.geometry.attributes.position
+  const si = hair.geometry.attributes.skinIndex
+  const sw = hair.geometry.attributes.skinWeight
+  for (let i = 0; i < p.count; i++) {
+    const w = THREE.MathUtils.smoothstep(ears - p.getY(i), 0, 0.45)
+    if (w <= 0) continue
+    si.setXYZW(i, headAt, spineAt, 0, 0)
+    sw.setXYZW(i, 1 - w, w, 0, 0)
+  }
+  si.needsUpdate = true
+  sw.needsUpdate = true
+}
+
 for (const m of skinned) {
   if (DROP.has(m.name)) {
     m.removeFromParent()
@@ -154,8 +178,10 @@ for (const m of skinned) {
   const lead = dominant(m.geometry)
   const isBody = m.name === 'Body_skin'
   // The necklace goes with the head too: from inside her head it is a gold
-  // ring right under the camera, framing her neck instead of her chest.
-  const jewelry = m.name === 'Jewelry_gold'
+  // ring right under the camera, framing her neck instead of her chest. So
+  // does all of her hair: its lower half now rides her spine, and from inside
+  // her head those strands showed as brown stripes across her shoulders.
+  const jewelry = m.name === 'Jewelry_gold' || m.name === 'Hair_hair'
   const head = (a, b, c) => jewelry || (headBones.has(lead[a]) && headBones.has(lead[b]) && headBones.has(lead[c]))
   const under = m.name === 'Body_skin' || m.name === 'Top_shell'
   const foot = (a, b, c) =>

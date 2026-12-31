@@ -5,8 +5,9 @@ import { canvasTex, lazy } from './canvasTex'
 /**
  * Her conference badge. The model ships a blank card; this is painted on it
  * at load, because the model is built in Node and Node has no canvas.
+ * Exported for the studio page, which loads her without a rig.
  */
-const badgeTex = lazy(() =>
+export const badgeTex = lazy(() =>
   canvasTex(128, 180, (g, w, h) => {
     g.fillStyle = '#f4f2ec'
     g.fillRect(0, 0, w, h)
@@ -35,8 +36,9 @@ const badgeTex = lazy(() =>
     g.fillText('ATTENDEE', 62, 62)
     g.fillStyle = '#555'
     g.font = '9px sans-serif'
-    g.fillText('Fiscal Services', 62, 78)
-    g.fillText('Suite 2310', 62, 92)
+    // the 23rd floor's department, as the car's directory and the watch have it
+    g.fillText('Web Services', 62, 78)
+    g.fillText('Suite 2300', 62, 92)
     g.fillStyle = '#1c3d8f'
     g.fillRect(10, 118, w - 20, 2)
     g.fillStyle = '#333'
@@ -209,6 +211,8 @@ export function registerRig(root: THREE.Object3D) {
 }
 
 let shown = false
+/** The body draws whether or not her hands are busy; see updateAvatar. */
+const ALWAYS_DRAWN = true
 
 /**
  * Show or hide the body without touching `visible`.
@@ -500,7 +504,11 @@ export function updateAvatar(s: Stance, dt: number) {
   r.head.rotation.x = s.pitch * 0.6
 
   linger = holdingSomething || reaching || s.watch ? LINGER : Math.max(0, linger - dt)
-  show(r, linger > 0)
+  // Her body is always drawn now. It used to hide while her hands were idle,
+  // except that it never hid until her first reach had come and gone, and
+  // that accident turned out to be the better rule: look down and you see
+  // her, not the carpet through her. `linger` still runs for the arms.
+  show(r, ALWAYS_DRAWN || linger > 0)
   r.root.updateMatrixWorld(true)
 
   frameFrom(s)

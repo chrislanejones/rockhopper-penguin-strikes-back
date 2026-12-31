@@ -3,7 +3,9 @@ import * as THREE from 'three'
 import { M } from '../scene/materials'
 import { CAR, EL } from '../scene/constants'
 import { useOpenable } from '../lib/registry'
-import { useOffice } from '../state/store'
+import { office } from '../state/store'
+import { startTalk, talking } from '../lib/talk'
+import { player } from './Player'
 import { makeFace, type FaceRole, type FaceSpec, type HairSpec } from '../lib/face'
 import { cutRings, frontAngle, letOut, ringAt, smoothRings, surfaceAt, type FullRing, type Ring } from '../lib/loft'
 import { Collider } from './props/primitives'
@@ -127,12 +129,25 @@ function strip(y0: number, y1: number, d: number, edges: (y: number) => [number,
   }
 }
 
-/** What he says, if you press him. He is mostly waiting for his floor. */
-const LINES = [
-  'Which floor?',
-  'He nods. He has heard a pitch in here before.',
-  'He is watching the numbers. Everyone in here watches the numbers.',
-]
+/** A short beat when she presses him: he was asked, so he answers. */
+const SPACE_LEAD = 250
+
+/**
+ * Whether a conversation he was pressed into can go on: she is still in the
+ * car — the same box LiftControl.tsx counts as in — and its doors are not
+ * shut for a ride.
+ */
+const stillTalking = () => {
+  const phase = office().lift.phase
+  return (
+    player.x > CAR.x0 &&
+    player.x < CAR.x1 &&
+    player.z > CAR.z0 + 0.4 &&
+    player.z < CAR.z1 &&
+    phase !== 'closing' &&
+    phase !== 'riding'
+  )
+}
 
 /**
  * The other passenger.
@@ -143,7 +158,8 @@ const LINES = [
  * from two feet away, so he is lofted, not stacked: the jacket is one
  * surface from hem to collar with a chest and a waist in it, the shirt, tie
  * and lapels are strips of that same surface, and the head is the shared one
- * from lib/face.ts with glasses on it. Space on him gets you a line.
+ * from lib/face.ts with glasses on it. Space on him starts the next of the
+ * exchanges the two of them have in the car (lib/talk.ts).
  *
  * `base` is the car floor's height, because the B2 shaft draws its car at
  * two mouths; `press` is the button his fingertip is on — world x and z,
@@ -253,9 +269,16 @@ export function Passenger({ base, press }: { base: number; press: V3 }) {
   }, [face])
 
   const hit = useRef<THREE.Mesh>(null)
-  const said = useRef(0)
-  const showHint = useOffice((s) => s.showHint)
-  useOpenable(hit, () => showHint(LINES[said.current++ % LINES.length], 3000))
+  // Space on him is the same conversation stepping into the car starts — the
+  // exchanges in lib/talk.ts, in the same turn — not lines of his own. He is
+  // already talking if she stepped in a moment ago, so then Space leaves him
+  // to it rather than starting him over. One he starts here runs only while
+  // she is in the car and the car is not shut for a ride; LiftControl.tsx
+  // stops it on the same terms when it is holding the stop, and `still`
+  // covers the ride she arrived on, when it is not.
+  useOpenable(hit, () => {
+    if (!talking()) startTalk(stillTalking, SPACE_LEAD)
+  })
 
   const HAND_L: V3 = [arms.wristL[0], arms.wristL[1] - 0.1, arms.wristL[2]]
   const HANDLE_Y = HAND_L[1] - 0.25

@@ -51,20 +51,41 @@ const GAP = 350
 /** A beat after she steps in before anyone talks. */
 const LEAD = 900
 
+/** What stops the exchange on the strip, while one is. */
+let current: (() => void) | null = null
+
 /**
  * Start the next exchange on the strip. Returns what stops it: the timers
  * go, and the line that is up comes down, so a pressed button or a step out
  * of the car ends the conversation mid-sentence, the way it would.
+ *
+ * There is only ever one exchange going. Two things start them — stepping
+ * into the car (LiftControl.tsx) and Space on him (Passenger.tsx) — so a new
+ * one stops the old, and what this returns stops whichever one is running,
+ * not just the one it started. That way LiftControl's step-out stops a
+ * conversation Space began, too.
+ *
+ * `still` is asked before each line: when it says no, the exchange stops
+ * there. Space on him can start one while LiftControl is holding no stop
+ * (she rode in, so never stepped in), and this is how that one still ends
+ * when she leaves. `lead` is the beat before the first line.
  */
-export function startTalk(): () => void {
+export function startTalk(still: () => boolean = () => true, lead = LEAD): () => void {
+  stopTalk()
   const lines = TALKS[talk % TALKS.length]
   const timers: ReturnType<typeof setTimeout>[] = []
   let said = ''
-  let at = LEAD
+  let at = lead
+  const stop = () => {
+    timers.forEach(clearTimeout)
+    if (said) office().clearHint(said)
+    if (current === stop) current = null
+  }
   for (const l of lines) {
     const ms = readFor(l.text)
     timers.push(
       setTimeout(() => {
+        if (!still()) return stop()
         if (!said) talk++
         said = l.text
         office().showHint(l.text, ms, l.who)
@@ -72,8 +93,20 @@ export function startTalk(): () => void {
     )
     at += ms + GAP
   }
-  return () => {
-    timers.forEach(clearTimeout)
-    if (said) office().clearHint(said)
-  }
+  // the last line is down: nothing is being said any more
+  timers.push(
+    setTimeout(() => {
+      if (current === stop) current = null
+    }, at),
+  )
+  current = stop
+  return stopTalk
 }
+
+/** Stop whatever exchange is going, if one is. */
+export function stopTalk() {
+  current?.()
+}
+
+/** Whether an exchange is going, its opening beat included. */
+export const talking = () => current !== null

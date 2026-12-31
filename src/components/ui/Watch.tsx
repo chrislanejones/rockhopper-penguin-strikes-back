@@ -7,7 +7,7 @@ import { Rendezvous } from './Rendezvous'
  *
  * T brings her left wrist up (`lib/avatar.ts` does the arm) and the camera
  * narrows onto the dial; this is what you read once it gets there. It is the
- * GoldenEye watch: a black case with a ring of coloured segments round a green
+ * GoldenEye watch: a black case with a ring of colored segments round a green
  * screen, a page at a time, arrow keys to turn them and a button to get out.
  * The case is 007's; what is on the glass is a smartwatch: round on every
  * page, a face first that takes all of it, then square cards in the middle.

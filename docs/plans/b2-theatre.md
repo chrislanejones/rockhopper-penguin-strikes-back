@@ -1,8 +1,26 @@
-# B2 — the IITS theatre
+# B2 — the IITS theater
 
-*Plan, 2026-08-29. Built the same day — see `src/components/b2/`. The layout changed on the way: theatre seats in the centre, tables to the sides, a podium with a microphone, and the screen carrying the word. What follows is the plan as it was.*
+> **Status: superseded.** This is the first plan for B2, kept as history. What
+> was built differs, and `src/scene/b2.ts` is the record of it now. The main
+> differences:
+>
+> - **The hall** is 124 x 72 ft and 26 ft high, not 60 x 40, with a stage
+>   house running through the north wall: a 44 x 28 ft stage, 3 ft up, a
+>   backstage behind the traveler, and a wing room each side.
+> - **Dinner tables** on the floor: 32 rounds of six in an 8 x 4 grid, with an
+>   aisle up the middle to the stage.
+> - **A U balcony** 8 ft up along the back and both sides, on columns, with 17
+>   more tables of three chairs, and a middle prong that carries the A/V booth.
+> - **Stepped boxes**, three a side, let into the long walls over the balcony
+>   arms and rising 3 ft each toward the stage. One stair a side, in the wall.
+> - **B1** is a lift stop, not a floor: the mezzanine in the B2 scene, reached
+>   by a switchback stair at each end of the lobby or by the lift, with a
+>   bridge through the hall wall onto the balcony. The lift runs 23, B1, B2.
+>
+> The components are in `src/components/b2/`. What follows is the plan as it
+> was written on 2026-08-29.
 
-The elevator gets a second stop. B2 is an elevator lobby and a theatre laid
+The elevator gets a second stop. B2 is an elevator lobby and a theater laid
 out cabaret-style — round tables, not rows — with the IITS stage at the far
 end. No windows, so no city, no sun, no curtain wall: the cheapest floor in
 the building by a long way.
@@ -12,8 +30,8 @@ the building by a long way.
 | Need | Detail |
 |---|---|
 | Elevator works | Press **B2** on 23 → doors close → ride → doors open on B2. Same trip back. |
-| B2 lobby | Lift bay + short lobby, no restrooms, wayfinding to the theatre. |
-| Theatre | ~60 × 40 ft hall, round tables with chairs, stage at the far end. |
+| B2 lobby | Lift bay + short lobby, no restrooms, wayfinding to the theater. |
+| Theater | ~60 × 40 ft hall, round tables with chairs, stage at the far end. |
 | IITS stage | Raised platform, backdrop with the existing IITS art, lectern, screen. |
 | No windows | Interior lighting only. The `Outside` scene stays on 23. |
 | Frame rate | B2 must be *cheaper* than 23, not a second floor's worth on top of it. |
@@ -105,14 +123,14 @@ B2 should land well under 1,000 draw calls with the tables instanced.
 | 2 | Wrap 23 in `<Floor id="23">` incl. `Lighting` and `Outside`; nothing visible changes | `Suite.tsx`, `App.tsx` | S |
 | 3 | Elevator ride: door animation, blackout, teleport, indicator per floor, `Warmup.warm(floor)` | `Elevator.tsx`, `Hud.tsx`, `Warmup.tsx`, `signage.ts` | M |
 | 4 | B2 lobby: lift bay, lobby, doors, signage | new `b2/Lobby.tsx` | M |
-| 5 | Theatre shell: walls, floor, ceiling, cans, panels, exits | new `b2/Theatre.tsx`, `b2/constants.ts` | M |
+| 5 | Theater shell: walls, floor, ceiling, cans, panels, exits | new `b2/Theatre.tsx`, `b2/constants.ts` | M |
 | 6 | Stage + IITS dressing: platform, backdrop, screen, lectern, spots | new `b2/Stage.tsx` | M |
 | 7 | Tables and chairs, instanced; table numbers; tech table | new `b2/Tables.tsx` | S |
 | 8 | QC: both directions of the ride, colliders on both floors, pickables cannot cross floors | Tara's gate | S |
 
 Order is the order above. 1–3 are the risky part and should ship first with
 an empty B2 (four walls and the elevator) so the ride can be tested before
-the theatre exists.
+the theater exists.
 
 ## Questions for Chris
 

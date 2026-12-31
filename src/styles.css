@@ -63,8 +63,16 @@ canvas {
   transition: opacity 0.25s;
 }
 
+/*
+  A line that is up sits above everything else on the HUD, the blackout
+  included. The blackout comes after the strip in Hud.tsx, so without this a
+  line said as the car goes dark ("Going down…") was under the black for the
+  whole ride. Only while it is up: a strip fading out goes back under the
+  watch, the way it always has.
+*/
 .hint.show {
   opacity: 1;
+  z-index: 1;
 }
 
 /* over the watch, for the one page of it that talks */
@@ -277,7 +285,7 @@ canvas {
   The watch.
 
   T brings her wrist up and this comes with it: a GoldenEye watch, black case,
-  ring of coloured segments, green screen, three pages. It is a DOM overlay
+  ring of colored segments, green screen, three pages. It is a DOM overlay
   rather than a texture on the 3 mm dial in her cuff, because the screen is
   small text and small text on a cylinder is a smudge — the camera zoom in
   Player.tsx is what ties the two together.

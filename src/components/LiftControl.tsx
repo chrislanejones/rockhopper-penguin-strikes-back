@@ -21,7 +21,7 @@ const ORDER: Record<Stop, number> = { '23': 2, b1: 1, b2: 0 }
 const ARRIVED: Record<Stop, string> = {
   '23': '23. Back where you started.',
   b1: 'B1. The balcony is across the bridge.',
-  b2: 'B2. The theatre is through the lobby.',
+  b2: 'B2. The theater is through the lobby.',
 }
 
 /** Where she is standing counts as a stop: the mezzanine is B1. */
@@ -107,11 +107,11 @@ export function LiftControl() {
             flipped.current = false
             warmed.current = false
             const down = ORDER[to] < ORDER[stopUnderHer()]
-            // The first ride down builds the theatre in the dark. Say so,
+            // The first ride down builds the theater in the dark. Say so,
             // because the dark lasts longer than a ride.
             if (to !== '23' && s.b2 === 'cold') {
               s.setB2('building')
-              s.showHint('Going down. The theatre is being built on the way — a moment.', 6000)
+              s.showHint('Going down. The theater is being built on the way — a moment.', 6000)
             } else {
               s.showHint(down ? 'Going down.' : 'Going up.', 2000)
             }

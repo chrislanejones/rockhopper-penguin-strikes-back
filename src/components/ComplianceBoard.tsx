@@ -12,7 +12,7 @@ const CZ = 10.2
 /**
  * The compliance board by the calendar.
  *
- * The all-in-one labour law poster, plus the notices that accumulate around
+ * The all-in-one labor law poster, plus the notices that accumulate around
  * one over time. Three of them are real. The fourth is about a box of
  * passports, and it has been up long enough that nobody sees it any more.
  */
@@ -30,9 +30,9 @@ export function ComplianceBoard() {
       new THREE.MeshStandardMaterial({
         map: noticeTex({
           header: 'IN CASE OF FIRE',
-          headerColour: '#8a1c1c',
+          headerColor: '#8a1c1c',
           emphasis: 'USE STAIRS',
-          lines: ['Do not use the elevator.', 'Assembly point: Parliament Green,', 'north lawn.'],
+          lines: ['Do not use the lift.', 'Assembly point: Parliament Green,', 'north lawn.'],
           footer: 'FLOOR WARDEN: R. BUTLER',
         }),
         roughness: 0.8,
@@ -45,7 +45,7 @@ export function ComplianceBoard() {
       new THREE.MeshStandardMaterial({
         map: noticeTex({
           header: 'NOTICE TO ALL STAFF',
-          headerColour: '#0d3b66',
+          headerColor: '#0d3b66',
           emphasis: 'Box with Passports goes on the Tristan boat',
           lines: ['Do not open. Do not re-label.', 'Not by airmail: there is no airport.', '', 'See the Speaker before moving.'],
           footer: 'POST CONSPICUOUSLY — DO NOT REMOVE',
@@ -60,26 +60,26 @@ export function ComplianceBoard() {
       new THREE.MeshStandardMaterial({
         map: noticeTex({
           header: 'REPORT ALL INJURIES',
-          headerColour: '#1b5e20',
+          headerColor: '#1b5e20',
           lines: [
             'Report any workplace injury to',
             'your supervisor immediately.',
             '',
-            'Panel physician list available',
-            'from Human Resources.',
+            'First aid box and accident book',
+            'at the main reception desk.',
           ],
-          footer: 'ISLAND WORKERS’ COMPENSATION ACT',
+          footer: 'RIDDOR — REPORT TO THE SAFETY OFFICER',
         }),
         roughness: 0.8,
       }),
     [],
   )
 
-  /** Drawing-pin, in the colours a drawer of them comes in. */
-  const Pin = ({ y, z, colour }: { y: number; z: number; colour: number }) => (
+  /** Drawing-pin, in the colors a drawer of them comes in. */
+  const Pin = ({ y, z, color }: { y: number; z: number; color: number }) => (
     <mesh position={[WX + 0.1, y, z]} rotation={[0, 0, V]}>
       <cylinderGeometry args={[0.035, 0.035, 0.05, 10]} />
-      <meshStandardMaterial color={colour} roughness={0.35} />
+      <meshStandardMaterial color={color} roughness={0.35} />
     </mesh>
   )
 
@@ -90,11 +90,11 @@ export function ComplianceBoard() {
     ternary that guessed which of the two was the long side. It guessed right
     for the stiles and wrong for the rails, so the top and bottom of the frame
     rendered as two 3.75 ft posts standing on the middle of the board — one of
-    them up through the ceiling, the other down the front of the labour law
+    them up through the ceiling, the other down the front of the labor law
     poster, taking a strip out of the minimum wage column.
 
     Each rail now states its own box. The stiles are BW/2 + half a rail out
-    from the centre line, so the frame sits around the board rather than on it.
+    from the center line, so the frame sits around the board rather than on it.
   */
   const BW = 3.7
   const BH = 5.0
@@ -124,18 +124,18 @@ export function ComplianceBoard() {
 
       {/* the all-in-one poster */}
       <Panel size={[2.2, 3.2]} material={poster} position={[WX + 0.06, 5.3, CZ - 0.7]} rotation={[0, V, 0]} />
-      <Pin y={6.82} z={CZ - 0.7} colour={0xc8402e} />
-      <Pin y={3.78} z={CZ - 0.7} colour={0xc8402e} />
+      <Pin y={6.82} z={CZ - 0.7} color={0xc8402e} />
+      <Pin y={3.78} z={CZ - 0.7} color={0xc8402e} />
 
       {/* the notices that collect around one */}
       <Panel size={[1.1, 1.42]} material={evacuation} position={[WX + 0.06, 6.32, CZ + 1.05]} rotation={[0, V, 0]} />
-      <Pin y={6.96} z={CZ + 1.05} colour={0x3a6ea5} />
+      <Pin y={6.96} z={CZ + 1.05} color={0x3a6ea5} />
 
       <Panel size={[1.1, 1.42]} material={passports} position={[WX + 0.06, 4.76, CZ + 1.05]} rotation={[0, V + 0.03, 0]} />
-      <Pin y={5.4} z={CZ + 1.05} colour={0xf2c53d} />
+      <Pin y={5.4} z={CZ + 1.05} color={0xf2c53d} />
 
       <Panel size={[1.1, 1.42]} material={workersComp} position={[WX + 0.06, 3.2, CZ + 1.05]} rotation={[0, V - 0.02, 0]} />
-      <Pin y={3.84} z={CZ + 1.05} colour={0x4d8a4a} />
+      <Pin y={3.84} z={CZ + 1.05} color={0x4d8a4a} />
 
       {/* an acrylic leaflet holder screwed to the frame, empty as always */}
       <mesh position={[WX + 0.12, 2.9, CZ - 1.3]} rotation={[0, V, 0]}>

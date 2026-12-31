@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import * as THREE from 'three'
 import { M, mat } from '../scene/materials'
 import { HALF } from '../scene/constants'
-import { canvasTex } from '../lib/canvasTex'
+import { canvasTex, type DrawFn } from '../lib/canvasTex'
 import { Box, Collider } from './props/primitives'
 
 /** Against the south wall of the wing, west of the on-call board. */
@@ -30,8 +30,8 @@ const FAMILIES = [
  * Books, the Code of the Island, Acts of Parliament, the family annuals, and a
  * run of policy binders.
  */
-function spineTex(kind: SpineKind, n: number) {
-  return canvasTex(64, 256, (g, w, h) => {
+function spineDraw(kind: SpineKind, n: number): DrawFn {
+  return (g, w, h) => {
     if (kind === 'blue') {
       g.fillStyle = '#16386e'
       g.fillRect(0, 0, w, h)
@@ -139,7 +139,74 @@ function spineTex(kind: SpineKind, n: number) {
       )
       g.restore()
     }
+  }
+}
+
+/** One spine's cell in the atlas, and the margin of smeared edge around it. */
+const SPINE_W = 64
+const SPINE_H = 256
+const GUTTER = 4
+const CELL_W = SPINE_W + GUTTER * 2
+const CELL_H = SPINE_H + GUTTER * 2
+const ATLAS_COLS = 16
+
+/**
+ * Every distinct spine painted onto one canvas.
+ *
+ * A texture per spine meant a material per spine, and the shelves had about
+ * eighty of them. One sheet lets every book share a single material, so the
+ * whole run can be one mesh. Each cell is first painted stretched over its
+ * gutter and then exactly over the middle, so the smaller mip levels blur a
+ * book's own edge color into the gap rather than its neighbour's.
+ */
+function spineAtlas(spines: Array<[SpineKind, number]>) {
+  const rows = Math.ceil(spines.length / ATLAS_COLS)
+  const W = ATLAS_COLS * CELL_W
+  const H = rows * CELL_H
+  const cell = document.createElement('canvas')
+  cell.width = SPINE_W
+  cell.height = SPINE_H
+  const cg = cell.getContext('2d')!
+  const tex = canvasTex(W, H, (g) => {
+    spines.forEach(([kind, n], i) => {
+      cg.setTransform(1, 0, 0, 1, 0, 0)
+      cg.clearRect(0, 0, SPINE_W, SPINE_H)
+      spineDraw(kind, n)(cg, SPINE_W, SPINE_H)
+      const x = (i % ATLAS_COLS) * CELL_W
+      const y = Math.floor(i / ATLAS_COLS) * CELL_H
+      g.drawImage(cell, x, y, CELL_W, CELL_H)
+      g.drawImage(cell, x + GUTTER, y + GUTTER)
+    })
   })
+  /** Where spine i's own pixels sit, in UV space (canvas textures flip Y). */
+  const rect = (i: number) => {
+    const x = (i % ATLAS_COLS) * CELL_W + GUTTER
+    const y = Math.floor(i / ATLAS_COLS) * CELL_H + GUTTER
+    return { u0: x / W, u1: (x + SPINE_W) / W, v0: 1 - (y + SPINE_H) / H, v1: 1 - y / H }
+  }
+  return { tex, rect }
+}
+
+/** Plain arrays that collect vertices for one merged mesh, then become its geometry. */
+function meshBuilder(withUv: boolean) {
+  const pos: number[] = []
+  const nor: number[] = []
+  const uv: number[] = []
+  const idx: number[] = []
+  return {
+    pos,
+    nor,
+    uv,
+    idx,
+    build() {
+      const g = new THREE.BufferGeometry()
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3))
+      if (withUv) g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
+      g.setIndex(idx)
+      return g
+    },
+  }
 }
 
 interface Book {
@@ -148,7 +215,8 @@ interface Book {
   w: number
   h: number
   leaning: boolean
-  key: string
+  /** Which cell of the spine atlas it wears. */
+  spine: number
 }
 
 /** What goes on which shelf of which case. */
@@ -203,20 +271,6 @@ export function Bookcases() {
     [],
   )
 
-  /** Materials are cached per kind+number, because many spines repeat. */
-  const spineMats = useMemo(() => {
-    const store = new Map<string, THREE.MeshStandardMaterial>()
-    return (kind: SpineKind, n: number) => {
-      const k = kind + n
-      let m = store.get(k)
-      if (!m) {
-        m = new THREE.MeshStandardMaterial({ map: spineTex(kind, n), roughness: 0.8 })
-        store.set(k, m)
-      }
-      return m
-    }
-  }, [])
-
   /*
     Clear height between one shelf and the next.
 
@@ -226,13 +280,23 @@ export function Bookcases() {
   */
   const CLEAR = (CH - 1.0) / SHELVES - 0.09 - 0.05
 
-  const shelves = useMemo(() => {
-    const out: Array<{ books: Book[]; mats: THREE.Material[][] }> = []
+  /*
+    Every book on every shelf as two merged meshes: the page-colored top,
+    bottom, back and sides in one, the spines in the other.
+
+    A six-material box is six draw calls, and a hundred books of them was
+    over five hundred draws for one corner of the wing. Baked into world
+    space and sharing the atlas, the whole reference run is two. Nothing on
+    the shelves moves, so there is nothing an individual mesh would buy.
+  */
+  const { pages, spines, spineMat } = useMemo(() => {
+    const atlasCells: Array<[SpineKind, number]> = []
+    /** Many spines repeat (the same volume on two shelves), so cells are shared. */
+    const cellOf = new Map<string, number>()
+    const books: Book[] = []
     XS.forEach((x, ci) => {
       shelfY.forEach((y, ri) => {
         const [kind, count, startN, lean] = shelfPlan(ci, ri)
-        const books: Book[] = []
-        const mats: THREE.Material[][] = []
         let off = -CW / 2 + 0.2
         for (let i = 0; i < count; i++) {
           const bw =
@@ -244,24 +308,78 @@ export function Bookcases() {
             kind === 'binder' ? 1.35 : 1.05 + Math.random() * 0.18,
           )
           if (off + bw > CW / 2 - 0.2) break
+          const k = kind + (startN + i)
+          let spine = cellOf.get(k)
+          if (spine === undefined) {
+            spine = atlasCells.length
+            atlasCells.push([kind, startN + i])
+            cellOf.set(k, spine)
+          }
           books.push({
             x: x + off + bw / 2,
             y: y + bh / 2 + 0.09,
             w: bw,
             h: bh,
             leaning: lean && i === count - 1,
-            key: `${ci}:${ri}:${i}`,
+            spine,
           })
-          const spine = spineMats(kind, startN + i)
-          mats.push([page, page, page, page, page, spine])
           off += bw + 0.012
         }
-        out.push({ books, mats })
       })
     })
-    return out
+
+    const { tex, rect } = spineAtlas(atlasCells)
+    const pageMesh = meshBuilder(false)
+    const spineMesh = meshBuilder(true)
+    const m = new THREE.Matrix4()
+    const turn = new THREE.Matrix4()
+    const lift = new THREE.Matrix4()
+
+    for (const b of books) {
+      // The leaner tips about its bottom edge, not its middle. Rotating the
+      // box in place swung its foot out through the shelf and its head
+      // through the book beside it.
+      m.makeTranslation(b.x + b.w / 2, b.y - b.h / 2, SZ - 0.14)
+      turn.makeRotationZ(b.leaning ? -0.2 : 0)
+      lift.makeTranslation(-b.w / 2, b.h / 2, 0)
+      m.multiply(turn).multiply(lift)
+
+      const box = new THREE.BoxGeometry(b.w, b.h, CD - 0.36).applyMatrix4(m)
+      const P = box.attributes.position.array
+      const N = box.attributes.normal.array
+      const U = box.attributes.uv.array
+      const I = box.index!.array
+      const r = rect(b.spine)
+
+      // BoxGeometry builds its faces in order (+x, -x, +y, -y, +z, -z), four
+      // vertices and six indices each. The sixth, facing into the room, is
+      // the spine; the other five are pages and board.
+      for (let face = 0; face < 6; face++) {
+        const isSpine = face === 5
+        const out = isSpine ? spineMesh : pageMesh
+        const base = out.pos.length / 3
+        for (let v = face * 4; v < face * 4 + 4; v++) {
+          out.pos.push(P[v * 3], P[v * 3 + 1], P[v * 3 + 2])
+          out.nor.push(N[v * 3], N[v * 3 + 1], N[v * 3 + 2])
+          if (isSpine) {
+            out.uv.push(
+              r.u0 + U[v * 2] * (r.u1 - r.u0),
+              r.v0 + U[v * 2 + 1] * (r.v1 - r.v0),
+            )
+          }
+        }
+        for (let j = face * 6; j < face * 6 + 6; j++) out.idx.push(base + I[j] - face * 4)
+      }
+      box.dispose()
+    }
+
+    return {
+      pages: pageMesh.build(),
+      spines: spineMesh.build(),
+      spineMat: new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }),
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shelfY, spineMats, page])
+  }, [shelfY])
 
   const openBookMat = useMemo(() => {
     const pageTex = canvasTex(200, 140, (g, w, h) => {
@@ -291,31 +409,12 @@ export function Bookcases() {
         <Bookcase key={x} x={x} />
       ))}
 
-      {shelves.map(({ books, mats }, si) => (
-        <group key={si}>
-          {/*
-            The leaner tips about its bottom edge, not its middle. Rotating
-            the mesh in place swung its foot out through the shelf and its
-            head through the book beside it.
-          */}
-          {/*
-            No shadows from the books: a six-material box is six draws in the
-            shadow pass, and a shelf's worth of them was a fifth of it, for
-            shadows that fall inside the case where the case already is.
-          */}
-          {books.map((b, bi) => (
-            <group
-              key={b.key}
-              position={[b.x + b.w / 2, b.y - b.h / 2, SZ - 0.14]}
-              rotation={[0, 0, b.leaning ? -0.2 : 0]}
-            >
-              <mesh position={[-b.w / 2, b.h / 2, 0]} material={mats[bi]}>
-                <boxGeometry args={[b.w, b.h, CD - 0.36]} />
-              </mesh>
-            </group>
-          ))}
-        </group>
-      ))}
+      {/*
+        No shadows from the books: they fall inside the case, where the case
+        already is.
+      */}
+      <mesh name="books-pages" geometry={pages} material={page} />
+      <mesh name="books-spines" geometry={spines} material={spineMat} />
 
       {/* a Blue Book left open on top of the middle case */}
       <mesh position={[XS[1], CH + 0.22, SZ - 0.05]} rotation={[0, 0.12, 0]} material={openBookMat}>

@@ -1,5 +1,5 @@
 # ADR-003: The avatar is a skinned mesh baked from the golf repo's woman, dressed in the old suit
-Date: 2026-12-31   Status: draft
+Date: 2026-12-31   Status: accepted
 
 ## Context
 `public/models/office-woman.glb` was rigid parts hung on named joint
@@ -21,7 +21,7 @@ tied to the golf outfit.
    golf clothes and bare feet, puts the suit parts back on same-named bones,
    trims skin hidden under the sleeves and jacket panels, splits neck-up
    triangles into flagged meshes, caps the neck with a skin disc, then runs
-   `pnpm dlx @gltf-transform/cli@4 optimize --compress meshopt`. drei's
+   `gltf-transform optimize --compress meshopt` (`@gltf-transform/cli`, pinned). drei's
    `useGLTF` decodes meshopt by default.
 
 ## Consequences
@@ -35,8 +35,8 @@ tied to the golf outfit.
   suit file as is (241 KB). `pnpm build:avatar` now writes the suit file
   there rather than the shipped model, so `pnpm dress:avatar` has to run
   after it.
-- `@gltf-transform/cli@4` comes from `pnpm dlx`, not a pinned devDependency:
-  any 4.x release can change the output, and the bake needs the network.
+- `@gltf-transform/cli` is a devDependency pinned at 4.5.1, so the bake's
+  compression step cannot drift between runs.
 - Amends ADR-002 item 3: `build-avatar.mjs` now makes the suit source, not
   the shipped model, and the avatar body is smooth-shaded while the suit
   keeps its facets.
