@@ -1,6 +1,8 @@
 # Suite 2300
 
-![Four views of Suite 2300 — the lift lobby, the Gatekeeper, the staff screen over London, and the cubicle corridor](docs/img/suite-2300.webp)
+![Four views of Suite 2300 — the lift lobby, the theatre in B2, the staff screen over London, and the cubicle corridor](docs/img/suite-2300.webp)
+
+**[Walk it in your browser](https://chrislanejones.github.io/rockhopper-penguin-strikes-back/)**: nothing to install. It wants a keyboard and a mouse, so a laptop or desktop.
 
 A walkable 23rd floor of the Rockhopper Building, 1821 Waterfall Road, London — the London offices of the Parliament of Inaccessible Island. Built with **React Three Fiber**, **React 19** and **TypeScript** on Vite.
 
