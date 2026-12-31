@@ -51,7 +51,7 @@ export function Dvd({
   position: [number, number, number]
   rotation?: [number, number, number]
 }) {
-  const cover = useTexture('/textures/happy-feet-dvd.webp')
+  const cover = useTexture(`${import.meta.env.BASE_URL}textures/happy-feet-dvd.webp`)
   cover.colorSpace = THREE.SRGBColorSpace
   cover.anisotropy = 8
 

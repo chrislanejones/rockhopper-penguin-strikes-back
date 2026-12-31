@@ -1257,7 +1257,7 @@ const BREW = CARAFE.slice(0, 7).map((v) => new THREE.Vector2(Math.max(0, v.x - 0
  * England. It hangs by the coffee notice, because the boat is how they left.
  */
 function StampPrint({ x, y, z }: { x: number; y: number; z: number }) {
-  const art = useTexture('/textures/stamp-1961.webp')
+  const art = useTexture(`${import.meta.env.BASE_URL}textures/stamp-1961.webp`)
   art.colorSpace = THREE.SRGBColorSpace
   art.anisotropy = 8
   const stamp = useMemo(() => new THREE.MeshStandardMaterial({ map: art, roughness: 0.6 }), [art])

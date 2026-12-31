@@ -25,7 +25,7 @@ const PRESS: [number, number, number] = [EL + 3.27, 1.95 + 8 * 0.3, CAR.z0 + 3.2
 const SPACING = 3.6
 
 function Woman() {
-  const { scene } = useGLTF('/models/office-woman.glb')
+  const { scene } = useGLTF(`${import.meta.env.BASE_URL}models/office-woman.glb`)
   // the app flat-shades her at load (lib/avatar.ts); so does this
   const model = useMemo(() => {
     const copy = scene.clone(true)
