@@ -1,5 +1,8 @@
 /**
- * Builds public/models/office-woman.glb.
+ * Builds scripts/avatar-src/office-woman-suit.glb: the rigid office model
+ * that scripts/dress-avatar.mjs takes the suit from. The model the game
+ * loads, public/models/office-woman.glb, is that script's output now, so
+ * run `pnpm dress:avatar` after this one.
  *
  * The scene has no modeling tool behind it and no downloaded assets, so the
  * avatar is authored here the same way the rest of the office is: geometry in
@@ -58,7 +61,7 @@ const { loftGeometry, limbGeometry, strandGeometry, letOut, cutRings, frontAngle
 const { makeFace, hairGeometry } = await import('../src/lib/face.ts')
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-const OUT = resolve(HERE, '../public/models/office-woman.glb')
+const OUT = resolve(HERE, 'avatar-src/office-woman-suit.glb')
 
 /** She faces -Z, so anything on her front is at negative z. */
 const F = -1

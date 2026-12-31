@@ -109,28 +109,38 @@ The ceiling is a real grid: 19 columns by 18 rows, every cell either blank, a li
 
 ## The avatar
 
-One model file: `public/models/office-woman.glb`, 241 KB, 13,626 triangles in
-110 meshes. She is written in code in `scripts/build-avatar.mjs` the same way
-the rest of the office is, then exported once, because she is posed every frame
-and wants a stable set of named joints to do it with. `pnpm build:avatar`
-regenerates her. That script wants Node 22.18 or later: it imports two
-TypeScript files from `src/lib/` as they are and lets Node strip the types.
+One model file: `public/models/office-woman.glb`, 586 KB, 113,823 triangles in
+39 meshes. Her body comes from the golf game next door, which started with this
+same woman and gave her a better one: a face with real lips and smaller eyes,
+hair in strands, slimmer arms and legs. `scripts/dress-avatar.mjs` takes that
+body, takes off the golf skirt and slippers, and puts her office suit back on:
+trousers, jacket, heels, belt and badge, over a teal top. `pnpm dress:avatar`
+rebuilds her from the two files in `scripts/avatar-src/` and squeezes the
+result with meshopt, which is how 10 MB becomes 586 KB.
+
+The suit is still written in code, in `scripts/build-avatar.mjs`, the same way
+the rest of the office is. `pnpm build:avatar` regenerates it into
+`scripts/avatar-src/`; run `pnpm dress:avatar` after it. That script wants Node
+22.18 or later: it imports two TypeScript files from `src/lib/` as they are and
+lets Node strip the types.
 
 The building is boxes and cylinders because a building is. She is not. A torso
-built as a cylinder is a pipe with a head on it, so her trunk, limbs, shoes and
-hair are lofted: `src/lib/loft.ts` takes how wide and how deep she is at each
+built as a cylinder is a pipe with a head on it, so her suit and shoes are
+lofted: `src/lib/loft.ts` takes how wide and how deep she is at each
 height, front and back separately, and runs one surface through all of it. The
-small things are still primitives: fingers, heels, buttons, the watch. Her head
-is `src/lib/face.ts`, and the two other people in the building, a man in the
-lift and the speaker on the stage in B2, wear the same one with a man's jaw.
+small things are still primitives: fingers, heels, buttons, the watch. Her old
+head is `src/lib/face.ts`, and the two other people in the building, a man in
+the lift and the speaker on the stage in B2, still wear it with a man's jaw.
 Those two are JSX, not model files, built on the same loft. `/studio.html` on
 the dev server stands all three in a row.
 
-There is no skinning. The limbs hang off sixteen empties — hips, spine, neck,
-head, and shoulder / elbow / wrist, hip / knee / ankle each side — and posing
-is a matter of rotating them. The arms are aimed with two-bone IK at a point;
-the wrist is then turned to suit what the hand is doing: palm up under a mug,
-wrapped round a pistol grip, back of the hand to the face for the watch.
+Her body is skinned now; the suit is not. The bones carry the same sixteen
+names the old empties did — hips, spine, neck, head, and shoulder / elbow /
+wrist, hip / knee / ankle each side — and the suit's pieces hang off them
+rigidly, so posing is still a matter of rotating them. The arms are aimed with
+two-bone IK at a point; the wrist is then turned to suit what the hand is
+doing: palm up under a mug, wrapped round a pistol grip, back of the hand to
+the face for the watch.
 
 She is off layer 0, so the raycasters — which only look at layer 0 — never
 hit her: a mug put down would otherwise land on her own shoe. Hiding her is
@@ -198,7 +208,7 @@ src/
 │   ├── pickup.ts           # what is in the player's hands
 │   ├── avatar.ts           # the body: joints, IK, what each hand is doing
 │   ├── loft.ts             # a surface through a stack of cross-sections: torsos, limbs, hair
-│   └── face.ts             # the one head all three people share, as a list of parts
+│   └── face.ts             # the head the two men share, as a list of parts
 ├── textures/               # every canvas-drawn surface, grouped by subject
 ├── components/
 │   ├── props/              # desks, chairs, monitors, pickables
@@ -207,7 +217,8 @@ src/
 ├── Suite.tsx               # the floor, assembled in build order
 └── App.tsx                 # Canvas, player, avatar, interaction
 scripts/
-└── build-avatar.mjs        # authors and exports public/models/office-woman.glb
+├── build-avatar.mjs        # authors the suit: scripts/avatar-src/office-woman-suit.glb
+└── dress-avatar.mjs        # golf body + suit → public/models/office-woman.glb
 ```
 
 ## Notes

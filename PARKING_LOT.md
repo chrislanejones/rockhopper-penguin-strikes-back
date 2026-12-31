@@ -160,6 +160,16 @@ calling `setB2('building')` and then `setFloor('b2')`.
   6 → 8, `@vitejs/plugin-react` 4 → 6, `typescript` 5 → 7. Each wants its own
   session and a walk-through of the suite afterward (three changes lighting
   and color defaults between minors).
-- **Pages workflow actions target Node 20.** GitHub now forces them onto
-  Node 24 and warns on every run. Bump `actions/*` and `pnpm/action-setup`
-  once Node 24 majors ship.
+
+## Avatar and blaster (from the 12-31-2026 golf-body session)
+
+- **The first-person chest view is limited by where the eye sits.** Looking
+  down shows the neck lid, the V-neck and the bust tops, but foreshortened.
+  More would mean reshaping the bust or neckline in the bake, or moving the
+  eye forward.
+- **ADR-003 is a draft.** Accept it, and decide whether ADR-002 item 3 gets
+  a pointer to it or is marked superseded.
+- **`@gltf-transform/cli` comes from `pnpm dlx`**, unpinned beyond 4.x. Pin
+  it as a devDependency if a 4.x release ever changes the bake's output.
+- **`assets-src/` still holds the old loose copies** of the two bake inputs;
+  the committed ones are in `scripts/avatar-src/`. Bin them when convenient.

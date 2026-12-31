@@ -19,9 +19,12 @@
  *    flagged `userData.head`, so the first-person camera can skip it the way
  *    it skipped the rigid head before
  *
- * The suit comes from assets-src/office-woman-suit.glb, the original model
- * (`pnpm build:avatar`, then copied there). The body comes from assets-src/golf-woman.glb, which is `pnpm export:woman` in
- * the golf repo (not committed here, the same as the rest of assets-src).
+ * Both inputs are committed in scripts/avatar-src/, so a fresh clone can
+ * re-run this:
+ *  - office-woman-suit.glb: the original rigid model (`pnpm build:avatar`,
+ *    then copied there), which the suit comes from
+ *  - golf-woman.glb.gz: `pnpm export:woman` in the golf repo, gzipped
+ *    (lossless; meshopt's quantizing broke the bake), which the body comes from
  * Pass another path as the first argument to use a different copy.
  *
  *   pnpm dress:avatar
@@ -31,6 +34,7 @@
  * of the old one.
  */
 import fs from 'node:fs'
+import { gunzipSync } from 'node:zlib'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as THREE from 'three'
@@ -48,9 +52,9 @@ const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js')
 const { GLTFExporter } = await import('three/examples/jsm/exporters/GLTFExporter.js')
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-const SOURCE = resolve(process.argv[2] ?? resolve(HERE, '../assets-src/golf-woman.glb'))
+const SOURCE = resolve(process.argv[2] ?? resolve(HERE, 'avatar-src/golf-woman.glb.gz'))
 /** The suit's source: the original office model, kept as it was, since OUT overwrites it. */
-const OFFICE = resolve(HERE, '../assets-src/office-woman-suit.glb')
+const OFFICE = resolve(HERE, 'avatar-src/office-woman-suit.glb')
 const OUT = resolve(HERE, '../public/models/office-woman.glb')
 
 /**
@@ -66,7 +70,8 @@ const SUIT = new Set(['trouser', 'blazer', 'lapel', 'shoe', 'badge'])
 
 const load = (path) =>
   new Promise((ok, fail) => {
-    const b = fs.readFileSync(path)
+    const raw = fs.readFileSync(path)
+    const b = path.endsWith('.gz') ? gunzipSync(raw) : raw
     new GLTFLoader().parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), '', ok, fail)
   })
 
