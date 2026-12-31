@@ -11,6 +11,7 @@ import {
 import { Box, Collider, Panel } from './props/primitives'
 import { StackPaper } from './props/Furniture'
 import { Pickable } from './props/Pickable'
+import { BlasterModel } from './props/BlasterModel'
 
 /** Where the hand closes round the blaster: the pistol grip, in its frame. */
 const GRIP: [number, number, number] = [-0.2, -0.3, 0]
@@ -23,9 +24,8 @@ const CENTRE = new THREE.Vector2(0, 0)
  * in the lease.
  */
 export function FoamBlaster() {
-  const orange = useMemo(() => M(0xff7a1a, { roughness: 0.5 }), [])
-  const blue = useMemo(() => M(0x2b63c9, { roughness: 0.5 }), [])
-  const grey = useMemo(() => M(0x8a8f96, { roughness: 0.5 }), [])
+  const orange = useMemo(() => M(0xff6a13, { roughness: 0.42 }), [])
+  const blue = useMemo(() => M(0x1f5fd6, { roughness: 0.38 }), [])
   const scene = useThree((s) => s.scene)
   const camera = useThree((s) => s.camera)
   const muzzle = useRef<THREE.Mesh>(null)
@@ -84,8 +84,8 @@ export function FoamBlaster() {
       <mesh material={blue}>
         <cylinderGeometry args={[0.03, 0.03, 0.28, 8]} />
       </mesh>
-      <mesh position={[0, 0.17, 0]} material={orange}>
-        <cylinderGeometry args={[0.035, 0.03, 0.06, 8]} />
+      <mesh position={[0, 0.14, 0]} material={orange}>
+        <sphereGeometry args={[0.031, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2]} />
       </mesh>
     </group>
   )
@@ -100,30 +100,7 @@ export function FoamBlaster() {
       <group position={[-14, 1.72, 11]} rotation={[0, 2.4, 0.08]}>
         <Pickable label="foam blaster" hold="grip" gripAt={GRIP} onUse={shoot}>
           <group ref={body}>
-          <mesh material={blue}>
-            <boxGeometry args={[1.1, 0.3, 0.22]} />
-          </mesh>
-          <mesh position={[-0.1, 0.2, 0]} material={orange}>
-            <boxGeometry args={[0.7, 0.14, 0.2]} />
-          </mesh>
-          <mesh position={[0.8, 0.05, 0]} rotation={[0, 0, Math.PI / 2]} material={orange}>
-            <cylinderGeometry args={[0.09, 0.09, 0.55, 14]} />
-          </mesh>
-          <mesh ref={muzzle} position={[1.08, 0.05, 0]} rotation={[0, 0, Math.PI / 2]} material={grey}>
-            <cylinderGeometry args={[0.11, 0.11, 0.08, 14]} />
-          </mesh>
-          <mesh position={[-0.2, -0.3, 0]} rotation={[0, 0, 0.25]} material={blue}>
-            <boxGeometry args={[0.22, 0.42, 0.18]} />
-          </mesh>
-          <mesh position={[0.02, -0.22, 0]} material={orange}>
-            <boxGeometry args={[0.05, 0.14, 0.06]} />
-          </mesh>
-          <mesh position={[0.3, 0.02, 0]} rotation={[0, 0, Math.PI / 2]} material={orange}>
-            <cylinderGeometry args={[0.24, 0.24, 0.22, 18]} />
-          </mesh>
-          <mesh position={[-0.75, 0.02, 0]} material={grey}>
-            <boxGeometry args={[0.45, 0.2, 0.16]} />
-          </mesh>
+            <BlasterModel ref={muzzle} />
           </group>
         </Pickable>
       </group>
